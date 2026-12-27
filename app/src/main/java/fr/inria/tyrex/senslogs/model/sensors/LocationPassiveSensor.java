@@ -53,7 +53,7 @@ public class LocationPassiveSensor extends LocationSensor {
     }
 
     @Override
-    public String[] getRequiredPermissions() {
+    public String[] getRequiredPermissions(Sensor.Settings settings) {
         return new String[]{Manifest.permission.ACCESS_COARSE_LOCATION};
     }
 

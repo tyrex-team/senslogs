@@ -35,6 +35,7 @@ import java.io.IOException;
 import java.util.Collections;
 import java.util.LinkedList;
 import java.util.List;
+import java.util.Map;
 
 import fr.inria.tyrex.senslogs.Application;
 import fr.inria.tyrex.senslogs.R;
@@ -73,7 +74,7 @@ public class MainFragment extends Fragment {
 
     private final ActivityResultLauncher<String[]> mSensorPermissionsLauncher =
             registerForActivityResult(new ActivityResultContracts.RequestMultiplePermissions(),
-                    results -> onSensorPermissionsResult());
+                    results -> unselectSensorsWithoutPermission());
 
     private final ActivityResultLauncher<String> mNotificationPermissionLauncher =
             registerForActivityResult(new ActivityResultContracts.RequestPermission(),
@@ -91,6 +92,9 @@ public class MainFragment extends Fragment {
         mPreferencesManager = ((Application) getActivity().getApplication()).getPreferences();
         mRecorder = ((Application) getActivity().getApplication()).getRecorder();
         mLogManager = ((Application) getActivity().getApplication()).getLogsManager();
+
+        getParentFragmentManager().setFragmentResultListener(SettingsSensorDialog.RESULT_SETTINGS_CHANGED,
+                this, (requestKey, result) -> unselectSensorsWithoutPermission());
 
 
     }
@@ -119,8 +123,8 @@ public class MainFragment extends Fragment {
 
     private void updateStartButton() {
         boolean hasRecordableSensor = false;
-        for (Sensor sensor : mPreferencesManager.getSelectedSensors().keySet()) {
-            if (sensor.checkPermission(getContext())) {
+        for (Map.Entry<Sensor, Sensor.Settings> entry : mPreferencesManager.getSelectedSensors().entrySet()) {
+            if (entry.getKey().checkPermission(getContext(), entry.getValue())) {
                 hasRecordableSensor = true;
                 break;
             }
@@ -222,17 +226,18 @@ public class MainFragment extends Fragment {
     public void onCheckboxClick(Sensor sensor, boolean isChecked, CompoundButton view) {
         mPreferencesManager.setChecked(sensor, isChecked);
 
-        if (isChecked && !sensor.checkPermission(getContext())) {
+        Sensor.Settings settings = mPreferencesManager.getSettings(sensor);
+        if (isChecked && !sensor.checkPermission(getContext(), settings)) {
             view.setChecked(false);
-            mSensorPermissionsLauncher.launch(sensor.getRequiredPermissions());
+            mSensorPermissionsLauncher.launch(sensor.getRequiredPermissions(settings));
         }
         updateStartButton();
     }
 
-    private void onSensorPermissionsResult() {
-        for (Sensor sensor : mPreferencesManager.getSelectedSensors().keySet()) {
-            if (!sensor.checkPermission(getContext())) {
-                mPreferencesManager.setChecked(sensor, false);
+    private void unselectSensorsWithoutPermission() {
+        for (Map.Entry<Sensor, Sensor.Settings> entry : mPreferencesManager.getSelectedSensors().entrySet()) {
+            if (!entry.getKey().checkPermission(getContext(), entry.getValue())) {
+                mPreferencesManager.setChecked(entry.getKey(), false);
             }
         }
         mListAdapter.notifyDataSetChanged();

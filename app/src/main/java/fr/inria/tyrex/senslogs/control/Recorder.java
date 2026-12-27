@@ -285,11 +285,11 @@ public class Recorder {
             return 0;
         }
         int types = ServiceInfo.FOREGROUND_SERVICE_TYPE_SPECIAL_USE;
-        for (Sensor sensor : mSensorsAndSettings.keySet()) {
-            if (!sensor.checkPermission(mContext)) {
+        for (Map.Entry<Sensor, Sensor.Settings> entry : mSensorsAndSettings.entrySet()) {
+            if (!entry.getKey().checkPermission(mContext, entry.getValue())) {
                 continue;
             }
-            for (String permission : sensor.getRequiredPermissions()) {
+            for (String permission : entry.getKey().getRequiredPermissions(entry.getValue())) {
                 switch (permission) {
                     case Manifest.permission.ACCESS_FINE_LOCATION:
                     case Manifest.permission.ACCESS_COARSE_LOCATION:

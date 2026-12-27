@@ -52,7 +52,7 @@ public class LocationGpsSensor extends LocationSensor {
     }
 
     @Override
-    public String[] getRequiredPermissions() {
+    public String[] getRequiredPermissions(Sensor.Settings settings) {
         return new String[]{Manifest.permission.ACCESS_FINE_LOCATION};
     }
 
