@@ -131,11 +131,8 @@ public class MainFragment extends Fragment {
 
     @Override
     public boolean onOptionsItemSelected(MenuItem item) {
-        switch (item.getItemId()) {
-
-            case R.id.action_logs:
-                startLogsActivity(null);
-                break;
+        if (item.getItemId() == R.id.action_logs) {
+            startLogsActivity(null);
         }
 
         return true;

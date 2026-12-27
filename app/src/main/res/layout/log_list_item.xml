@@ -3,7 +3,9 @@
                 android:layout_width="match_parent"
                 android:layout_height="60dip"
                 android:orientation="vertical"
-                android:padding="5dp">
+                android:padding="5dp"
+                android:background="@drawable/log_list_item_background"
+                android:foreground="?android:attr/selectableItemBackground">
 
 
 	<ImageButton

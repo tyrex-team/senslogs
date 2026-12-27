@@ -3,6 +3,7 @@
 	<color name="primary">#03A9F4</color>
 	<color name="primary_dark">#0288D1</color>
 	<color name="accent">#00B0FF</color>
+	<color name="log_selected">#4000B0FF</color>
 
 	<color name="toolbar_text">#FFFFFF</color>
 	<color name="background">#FFFFFF</color>
