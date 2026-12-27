@@ -1,17 +1,14 @@
 package fr.inria.tyrex.senslogs.control;
 
-import android.app.Notification;
-import android.app.NotificationManager;
-import android.app.PendingIntent;
-import android.content.ComponentName;
+import android.Manifest;
 import android.content.Context;
 import android.content.Intent;
-import android.content.ServiceConnection;
-import android.os.IBinder;
+import android.content.pm.ServiceInfo;
+import android.os.Build;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
-import androidx.core.app.NotificationCompat;
+import androidx.core.content.ContextCompat;
 
 import android.util.Pair;
 
@@ -28,15 +25,12 @@ import fr.inria.tyrex.senslogs.model.log.CalibrationLog;
 import fr.inria.tyrex.senslogs.model.log.Log;
 import fr.inria.tyrex.senslogs.model.sensors.CameraRecorder;
 import fr.inria.tyrex.senslogs.model.sensors.Sensor;
-import fr.inria.tyrex.senslogs.ui.RecordActivity;
-import fr.inria.tyrex.senslogs.ui.utils.KillNotificationsService;
 
 /**
  * Handle timers and record sensors data
  */
 public class Recorder {
 
-    public final static int NOTIFICATION_ID = 1;
 
     private final Context mContext;
     private final LogsManager mLogsManager;
@@ -133,7 +127,7 @@ public class Recorder {
             }
         }
 
-        createNotification();
+        startRecordingService();
         startTimer();
         isRecording = true;
     }
@@ -144,7 +138,6 @@ public class Recorder {
         if (!isRecording) return;
 
         stopTimer();
-        removeNotification();
 
         for (final Sensor sensor : mSensorsAndSettings.keySet()) {
 
@@ -172,6 +165,7 @@ public class Recorder {
         mRecorderWriter.removeFiles();
         isInitialized = false;
         isRecording = false;
+        stopRecordingService();
     }
 
 
@@ -224,6 +218,7 @@ public class Recorder {
         mLogsManager.addLog(mLog);
 
         isInitialized = false;
+        stopRecordingService();
 
         return mLog;
     }
@@ -273,53 +268,44 @@ public class Recorder {
     //</editor-fold>
 
 
-    //<editor-fold desc="Notification">
+    //<editor-fold desc="Service">
 
-    private void createNotification() {
-        mContext.bindService(new Intent(mContext, KillNotificationsService.class),
-                mNotificationConnection, Context.BIND_AUTO_CREATE);
+    private void startRecordingService() {
+        Intent intent = new Intent(mContext, RecordingService.class)
+                .putExtra(RecordingService.EXTRA_FOREGROUND_SERVICE_TYPES, getForegroundServiceTypes());
+        ContextCompat.startForegroundService(mContext, intent);
     }
 
-    private void removeNotification() {
-        mContext.unbindService(mNotificationConnection);
-
-        NotificationManager mNotificationManager =
-                (NotificationManager) mContext.getSystemService(Context.NOTIFICATION_SERVICE);
-        mNotificationManager.cancel(NOTIFICATION_ID);
+    private void stopRecordingService() {
+        mContext.stopService(new Intent(mContext, RecordingService.class));
     }
 
-
-    // http://stackoverflow.com/questions/12997800/cancel-notification-on-remove-application-from-multitask-panel
-    private ServiceConnection mNotificationConnection = new ServiceConnection() {
-        public void onServiceConnected(ComponentName className,
-                                       IBinder binder) {
-            ((KillNotificationsService.KillBinder) binder).service.startService(
-                    new Intent(mContext, KillNotificationsService.class));
-
-            Intent intent = new Intent(mContext, RecordActivity.class);
-            intent.setFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP | Intent.FLAG_ACTIVITY_SINGLE_TOP);
-            PendingIntent pendingIntent = PendingIntent.getActivity(mContext, 0, intent,
-                    PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
-
-            NotificationCompat.Builder builder =
-                    new NotificationCompat.Builder(mContext)
-                            .setSmallIcon(R.drawable.ic_notification)
-                            .setContentTitle(mContext.getString(R.string.app_name))
-                            .setContentText(mContext.getString(R.string.record_notification))
-                            .setContentIntent(pendingIntent);
-
-            Notification notification = builder.build();
-            notification.flags = Notification.FLAG_ONGOING_EVENT;
-
-            NotificationManager mNotificationManager =
-                    (NotificationManager) mContext.getSystemService(Context.NOTIFICATION_SERVICE);
-            mNotificationManager.notify(NOTIFICATION_ID, notification);
+    private int getForegroundServiceTypes() {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.UPSIDE_DOWN_CAKE) {
+            return 0;
         }
-
-        public void onServiceDisconnected(ComponentName className) {
+        int types = ServiceInfo.FOREGROUND_SERVICE_TYPE_SPECIAL_USE;
+        for (Sensor sensor : mSensorsAndSettings.keySet()) {
+            if (!sensor.checkPermission(mContext)) {
+                continue;
+            }
+            for (String permission : sensor.getRequiredPermissions()) {
+                switch (permission) {
+                    case Manifest.permission.ACCESS_FINE_LOCATION:
+                    case Manifest.permission.ACCESS_COARSE_LOCATION:
+                        types |= ServiceInfo.FOREGROUND_SERVICE_TYPE_LOCATION;
+                        break;
+                    case Manifest.permission.CAMERA:
+                        types |= ServiceInfo.FOREGROUND_SERVICE_TYPE_CAMERA;
+                        break;
+                    case Manifest.permission.RECORD_AUDIO:
+                        types |= ServiceInfo.FOREGROUND_SERVICE_TYPE_MICROPHONE;
+                        break;
+                }
+            }
         }
-
-    };
+        return types;
+    }
     //</editor-fold>
 
 

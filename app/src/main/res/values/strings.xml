@@ -115,6 +115,7 @@
 
 
 	<string name="record_notification">Recording&#8230;</string>
+	<string name="record_notification_channel">Recording</string>
 	<string name="record_start">Start</string>
 	<string name="record_pause">Pause</string>
 	<string name="record_cancel">Cancel</string>
