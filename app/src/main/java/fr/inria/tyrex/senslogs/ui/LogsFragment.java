@@ -1,7 +1,6 @@
 package fr.inria.tyrex.senslogs.ui;
 
 import android.Manifest;
-import android.annotation.TargetApi;
 import android.app.ProgressDialog;
 import android.content.Intent;
 import android.content.pm.PackageManager;
@@ -113,7 +112,6 @@ public class LogsFragment extends Fragment {
         super.onSaveInstanceState(outState);
     }
 
-    @TargetApi(11)
     @Override
     public View onCreateView(LayoutInflater inflater, ViewGroup parent, Bundle savedInstanceState) {
 

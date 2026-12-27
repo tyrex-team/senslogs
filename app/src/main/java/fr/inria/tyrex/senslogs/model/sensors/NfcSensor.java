@@ -13,7 +13,6 @@ import android.nfc.NdefRecord;
 import android.nfc.NfcAdapter;
 import android.nfc.Tag;
 import android.nfc.tech.Ndef;
-import android.os.Build;
 
 import java.io.UnsupportedEncodingException;
 
@@ -82,8 +81,7 @@ public class NfcSensor extends Sensor implements FieldsWritableObject {
 
     @Override
     public boolean checkPermission(Context context) {
-        return !(Build.VERSION.SDK_INT >= 23 &&
-                context.checkSelfPermission(Manifest.permission.NFC) != PackageManager.PERMISSION_GRANTED);
+        return context.checkSelfPermission(Manifest.permission.NFC) == PackageManager.PERMISSION_GRANTED;
     }
 
     @Override
@@ -105,12 +103,8 @@ public class NfcSensor extends Sensor implements FieldsWritableObject {
         final Intent intent = new Intent(activity.getApplicationContext(), activity.getClass());
         intent.setFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP);
 
-        int pendingIntentFlags = 0;
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
-            pendingIntentFlags |= PendingIntent.FLAG_IMMUTABLE;
-        }
         final PendingIntent pendingIntent = PendingIntent.getActivity(
-                activity.getApplicationContext(), 0, intent, pendingIntentFlags);
+                activity.getApplicationContext(), 0, intent, PendingIntent.FLAG_IMMUTABLE);
 
         IntentFilter[] filters = new IntentFilter[1];
         String[][] techList = new String[][]{};

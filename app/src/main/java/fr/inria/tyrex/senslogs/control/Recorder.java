@@ -7,7 +7,6 @@ import android.content.ComponentName;
 import android.content.Context;
 import android.content.Intent;
 import android.content.ServiceConnection;
-import android.os.Build;
 import android.os.IBinder;
 
 import androidx.annotation.NonNull;
@@ -113,7 +112,7 @@ public class Recorder {
             final Sensor sensor = sensorAndSetting.getKey();
             final Sensor.Settings settings = sensorAndSetting.getValue();
 
-            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP && sensor instanceof CameraRecorder) {
+            if (sensor instanceof CameraRecorder) {
                 mRecorderWriter.updateVideoPath();
             }
 
@@ -299,12 +298,8 @@ public class Recorder {
 
             Intent intent = new Intent(mContext, RecordActivity.class);
             intent.setFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP | Intent.FLAG_ACTIVITY_SINGLE_TOP);
-            int pendingIntentFlags = PendingIntent.FLAG_UPDATE_CURRENT;
-            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
-                pendingIntentFlags |= PendingIntent.FLAG_IMMUTABLE;
-            }
             PendingIntent pendingIntent = PendingIntent.getActivity(mContext, 0, intent,
-                    pendingIntentFlags);
+                    PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
 
             NotificationCompat.Builder builder =
                     new NotificationCompat.Builder(mContext)

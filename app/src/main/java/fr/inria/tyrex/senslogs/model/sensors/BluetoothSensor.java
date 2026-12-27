@@ -4,7 +4,6 @@ import android.Manifest;
 import android.content.Context;
 import android.content.pm.PackageManager;
 import android.content.res.Resources;
-import android.os.Build;
 
 import fr.inria.tyrex.senslogs.R;
 import fr.inria.tyrex.senslogs.model.FieldsWritableObject;
@@ -64,14 +63,12 @@ public class BluetoothSensor extends Sensor implements FieldsWritableObject {
     @Override
     public boolean exists(Context context) {
         return false;
-//        return Build.VERSION.SDK_INT >= 21; //TODO
 //        return BluetoothAdapter.getDefaultAdapter() != null;
     }
 
     @Override
     public boolean checkPermission(Context context) {
-        return !(Build.VERSION.SDK_INT >= 23 &&
-                context.checkSelfPermission(Manifest.permission.BLUETOOTH) != PackageManager.PERMISSION_GRANTED);
+        return context.checkSelfPermission(Manifest.permission.BLUETOOTH) == PackageManager.PERMISSION_GRANTED;
     }
 
     @Override

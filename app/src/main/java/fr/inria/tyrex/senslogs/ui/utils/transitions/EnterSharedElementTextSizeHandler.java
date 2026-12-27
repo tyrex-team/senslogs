@@ -1,13 +1,10 @@
 package fr.inria.tyrex.senslogs.ui.utils.transitions;
 
 
-import android.annotation.TargetApi;
 import android.app.Activity;
 import android.app.SharedElementCallback;
 import android.content.res.Resources;
-import android.os.Build;
 
-import androidx.annotation.RequiresApi;
 import androidx.core.util.Pair;
 
 import android.transition.Transition;
@@ -24,7 +21,6 @@ import java.util.Map;
  * Handle enter shared transitions for text size
  * http://stackoverflow.com/questions/26599824/how-can-i-scale-textviews-using-shared-element-transitions/33914006#33914006
  */
-@RequiresApi(api = Build.VERSION_CODES.LOLLIPOP)
 public class EnterSharedElementTextSizeHandler extends SharedElementCallback {
 
     private final TransitionSet mTransitionSet;
@@ -33,7 +29,6 @@ public class EnterSharedElementTextSizeHandler extends SharedElementCallback {
     public Map<TextView, Pair<Integer, Integer>> textViewList = new HashMap<>();
 
 
-    @TargetApi(Build.VERSION_CODES.LOLLIPOP)
     public EnterSharedElementTextSizeHandler(Activity activity) {
 
         mActivity = activity;

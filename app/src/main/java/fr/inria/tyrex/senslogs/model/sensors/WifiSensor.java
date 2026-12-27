@@ -9,7 +9,6 @@ import android.content.pm.PackageManager;
 import android.content.res.Resources;
 import android.net.wifi.ScanResult;
 import android.net.wifi.WifiManager;
-import android.os.Build;
 import android.os.Handler;
 import android.os.Looper;
 
@@ -81,8 +80,7 @@ public class WifiSensor extends Sensor implements FieldsWritableObject {
 
     @Override
     public boolean checkPermission(Context context) {
-        return !(Build.VERSION.SDK_INT >= 23 &&
-                context.checkSelfPermission(Manifest.permission.ACCESS_COARSE_LOCATION) != PackageManager.PERMISSION_GRANTED);
+        return context.checkSelfPermission(Manifest.permission.ACCESS_COARSE_LOCATION) == PackageManager.PERMISSION_GRANTED;
     }
 
     @Override
@@ -150,12 +148,7 @@ public class WifiSensor extends Sensor implements FieldsWritableObject {
 
             for (ScanResult scan : wifiManager.getScanResults()) {
 
-                double diffTime;
-                if (Build.VERSION.SDK_INT >= 17) {
-                    diffTime = scan.timestamp / 1e6d - mStartTimeMinusBoot;
-                } else {
-                    diffTime = systemTimestamp;
-                }
+                double diffTime = scan.timestamp / 1e6d - mStartTimeMinusBoot;
 
                 mListener.onNewValues(systemTimestamp, diffTime,
                         new Object[]{scan.BSSID, "\"" + scan.SSID + "\"",

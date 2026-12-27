@@ -22,7 +22,7 @@
 	<string name="file_name_relative_humidity">relative-humidity</string>
 	<string name="file_name_heart_rate">heart-rate</string>
 	<string name="file_name_proximity">proximity</string>
-	<string name="file_name_unknown">unknown</string>
+	<string name="file_name_unknown">unknown_%1$s</string>
 	<string name="file_name_location_passive">location-passive</string>
 	<string name="file_name_location_gps">location-gps</string>
 	<string name="file_name_location_wifi_and_cells">location-wifi-cells</string>
