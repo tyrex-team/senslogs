@@ -114,7 +114,10 @@ public class CameraRecorder extends Sensor {
     }
 
     @Override
-    public String[] getRequiredPermissions() {
+    public String[] getRequiredPermissions(Sensor.Settings settings) {
+        if (settings instanceof Settings && ((Settings) settings).muteAudio) {
+            return new String[]{Manifest.permission.CAMERA};
+        }
         return new String[]{Manifest.permission.CAMERA, Manifest.permission.RECORD_AUDIO};
     }
 
@@ -128,7 +131,7 @@ public class CameraRecorder extends Sensor {
             settings = getDefaultSettings();
         }
 
-        if (!checkPermission(context)) {
+        if (!checkPermission(context, settings)) {
             return;
         }
 
@@ -161,12 +164,27 @@ public class CameraRecorder extends Sensor {
                     String.valueOf(mSettings.cameraLens.lens));
             Integer sensorOrientation = characteristics.get(CameraCharacteristics.SENSOR_ORIENTATION);
 
+            CamcorderProfile profile = CamcorderProfile.get(mSettings.cameraLens.lens,
+                    mSettings.outputQuality.profile);
+
             mMediaRecorder = new MediaRecorder();
-            mMediaRecorder.setAudioSource(MediaRecorder.AudioSource.UNPROCESSED);
+            if (!mSettings.muteAudio) {
+                mMediaRecorder.setAudioSource(MediaRecorder.AudioSource.UNPROCESSED);
+            }
             mMediaRecorder.setVideoSource(MediaRecorder.VideoSource.SURFACE);
+            mMediaRecorder.setOutputFormat(profile.fileFormat);
+            mMediaRecorder.setVideoFrameRate(profile.videoFrameRate);
+            mMediaRecorder.setVideoSize(profile.videoFrameWidth, profile.videoFrameHeight);
+            mMediaRecorder.setVideoEncodingBitRate(profile.videoBitRate);
+            mMediaRecorder.setVideoEncoder(profile.videoCodec);
+            if (!mSettings.muteAudio) {
+                mMediaRecorder.setAudioEncodingBitRate(profile.audioBitRate);
+                mMediaRecorder.setAudioChannels(profile.audioChannels);
+                mMediaRecorder.setAudioSamplingRate(profile.audioSampleRate);
+                mMediaRecorder.setAudioEncoder(profile.audioCodec);
+            }
             mMediaRecorder.setOutputFile(videoPath);
             mMediaRecorder.setOrientationHint(sensorOrientation == null ? 0 : sensorOrientation);
-            mMediaRecorder.setProfile(CamcorderProfile.get(mSettings.cameraLens.lens, mSettings.outputQuality.profile));
             mMediaRecorder.prepare();
 
             mCameraManager.openCamera(String.valueOf(mSettings.cameraLens.lens),
@@ -353,14 +371,17 @@ public class CameraRecorder extends Sensor {
         public CameraLens cameraLens;
         public OutputQuality outputQuality;
         public AutoFocus autoFocus;
+        public boolean muteAudio;
 
         public static Settings DEFAULT = new Settings(CameraLens.L_FACING_FRONT,
-                OutputQuality.Q_480P, AutoFocus.AF_CONTINUOUS);
+                OutputQuality.Q_480P, AutoFocus.AF_CONTINUOUS, false);
 
-        public Settings(CameraLens cameraLens, OutputQuality outputQuality, AutoFocus autoFocus) {
+        public Settings(CameraLens cameraLens, OutputQuality outputQuality, AutoFocus autoFocus,
+                        boolean muteAudio) {
             this.cameraLens = cameraLens;
             this.outputQuality = outputQuality;
             this.autoFocus = autoFocus;
+            this.muteAudio = muteAudio;
         }
 
         @Override
@@ -369,6 +390,7 @@ public class CameraRecorder extends Sensor {
                     "cameraLens=" + cameraLens +
                     ", outputQuality=" + outputQuality +
                     ", autoFocus=" + autoFocus +
+                    ", muteAudio=" + muteAudio +
                     '}';
         }
     }

@@ -56,12 +56,16 @@ public abstract class Sensor implements Serializable, WritableObject {
 
     public abstract boolean exists(Context context);
 
-    public String[] getRequiredPermissions() {
+    public String[] getRequiredPermissions(Settings settings) {
         return new String[0];
     }
 
     public final boolean checkPermission(Context context) {
-        for (String permission : getRequiredPermissions()) {
+        return checkPermission(context, getDefaultSettings());
+    }
+
+    public final boolean checkPermission(Context context, Settings settings) {
+        for (String permission : getRequiredPermissions(settings)) {
             if (context.checkSelfPermission(permission) != PackageManager.PERMISSION_GRANTED) {
                 return false;
             }

@@ -9,6 +9,7 @@ import androidx.appcompat.app.AlertDialog;
 
 import android.view.View;
 import android.widget.ArrayAdapter;
+import android.widget.CheckBox;
 import android.widget.EditText;
 import android.widget.Spinner;
 import android.widget.SpinnerAdapter;
@@ -26,6 +27,8 @@ import fr.inria.tyrex.senslogs.model.sensors.Sensor;
  * This dialog is called when user set settings of a sensor
  */
 public class SettingsSensorDialog extends DialogFragment {
+
+    public final static String RESULT_SETTINGS_CHANGED = "sensorSettingsChanged";
 
     private final static String BUNDLE_SENSOR = "sensor";
 
@@ -141,6 +144,8 @@ public class SettingsSensorDialog extends DialogFragment {
                         break;
                     }
                 }
+
+                ((CheckBox) v.findViewById(R.id.settings_sensor_camera_audio)).setChecked(!cameraSettings.muteAudio);
             }
 
 
@@ -179,9 +184,11 @@ public class SettingsSensorDialog extends DialogFragment {
                         settings1 = new CameraRecorder.Settings(
                                 (CameraRecorder.CameraLens) spinnerLens.getSelectedItem(),
                                 (CameraRecorder.OutputQuality) spinnerQuality.getSelectedItem(),
-                                (CameraRecorder.AutoFocus) spinnerAF.getSelectedItem());
+                                (CameraRecorder.AutoFocus) spinnerAF.getSelectedItem(),
+                                !((CheckBox) v.findViewById(R.id.settings_sensor_camera_audio)).isChecked());
                     }
                     preferencesManager.setSettings(sensor, settings1);
+                    getParentFragmentManager().setFragmentResult(RESULT_SETTINGS_CHANGED, new Bundle());
                 }
 
         );

@@ -79,7 +79,7 @@ public class NfcSensor extends Sensor implements FieldsWritableObject {
     }
 
     @Override
-    public String[] getRequiredPermissions() {
+    public String[] getRequiredPermissions(Sensor.Settings settings) {
         return new String[]{Manifest.permission.NFC};
     }
 

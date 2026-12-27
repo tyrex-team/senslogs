@@ -143,7 +143,8 @@ public class SensorListAdapter extends BaseExpandableListAdapter {
             }
         });
 
-        checkBoxItem.setChecked(mPreferencesManager.isChecked(sensor) && sensor.checkPermission(mContext));
+        checkBoxItem.setChecked(mPreferencesManager.isChecked(sensor) &&
+                sensor.checkPermission(mContext, mPreferencesManager.getSettings(sensor)));
 
         return convertView;
     }

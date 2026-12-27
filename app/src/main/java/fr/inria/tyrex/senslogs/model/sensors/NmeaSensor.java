@@ -70,7 +70,7 @@ public class NmeaSensor extends Sensor implements FieldsWritableObject {
     }
 
     @Override
-    public String[] getRequiredPermissions() {
+    public String[] getRequiredPermissions(Sensor.Settings settings) {
         return new String[]{android.Manifest.permission.ACCESS_FINE_LOCATION};
     }
 
