@@ -100,7 +100,7 @@ public class AndroidSensor extends Sensor implements FieldsWritableObject {
         }
 
         SensorManager sensorManager = (SensorManager) context.getSystemService(Context.SENSOR_SERVICE);
-        if (!sensorManager.getDefaultSensor(mSensor.getType()).equals(mSensor)) {
+        if (!mSensor.equals(sensorManager.getDefaultSensor(mSensor.getType()))) {
             return outputName + "#";
         }
 

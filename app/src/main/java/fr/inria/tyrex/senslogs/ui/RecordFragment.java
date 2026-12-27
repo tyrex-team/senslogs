@@ -52,6 +52,8 @@ public class RecordFragment extends Fragment {
     private TextView mRecordFinishTextView;
     private Button mRecordTimestampButton;
 
+    private AlertDialog mCancelDialog;
+
     private Handler mDataSizeHandler;
     private Handler mTimerHandler;
 
@@ -194,13 +196,17 @@ public class RecordFragment extends Fragment {
 
 
     public void cancelAction() {
-        AlertDialog.Builder builder = new AlertDialog.Builder(getActivity());
+        if (mCancelDialog != null && mCancelDialog.isShowing()) {
+            return;
+        }
 
-        builder.setMessage(R.string.record_cancelled_dialog_message)
+        mStartPauseButton.setEnabled(false);
+        mCancelDialog = new AlertDialog.Builder(getActivity())
+                .setMessage(R.string.record_cancelled_dialog_message)
                 .setPositiveButton(R.string.record_cancelled_dialog_yes, (dialog, id) -> cancelRecorderConfirmed())
                 .setNegativeButton(R.string.record_cancelled_dialog_no, (dialog, id) -> dialog.cancel())
+                .setOnDismissListener(dialog -> mStartPauseButton.setEnabled(true))
                 .show();
-
     }
 
     private void cancelRecorderConfirmed() {
