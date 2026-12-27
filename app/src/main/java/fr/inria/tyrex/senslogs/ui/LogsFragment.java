@@ -26,16 +26,15 @@ import androidx.fragment.app.Fragment;
 import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 
-import com.bignerdranch.android.multiselector.ModalMultiSelectorCallback;
-import com.bignerdranch.android.multiselector.MultiSelector;
-import com.bignerdranch.android.multiselector.SwappingHolder;
 import com.google.android.material.snackbar.Snackbar;
 
 import java.io.File;
 import java.text.DateFormat;
 import java.util.ArrayList;
 import java.util.Collections;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Set;
 
 import fr.inria.tyrex.senslogs.Application;
 import fr.inria.tyrex.senslogs.R;
@@ -64,7 +63,8 @@ public class LogsFragment extends Fragment {
     private LogsManager mLogsManager;
     private List<Log> mLogs;
 
-    private MultiSelector mMultiSelector = new MultiSelector();
+    private final Set<Log> mSelectedLogs = new HashSet<>();
+    private ActionMode mDeleteActionMode;
     private FragmentLogsBinding mBinding;
 
     @Override
@@ -82,32 +82,12 @@ public class LogsFragment extends Fragment {
     }
 
     @Override
-    public void onActivityCreated(Bundle bundle) {
-
-        if (mMultiSelector != null) {
-
-            if (bundle != null) {
-                Bundle bundleLog = bundle.getBundle(BUNDLE_TAG);
-                if (bundleLog != null)
-                    mMultiSelector.restoreSelectionStates(bundleLog);
-            }
-
-            if (mMultiSelector.isSelectable()) {
-                if (mDeleteMode != null) {
-                    mDeleteMode.setClearOnPrepare(false);
-                    ((AppCompatActivity) getActivity()).startSupportActionMode(mDeleteMode);
-                }
-
-            }
-        }
-
-        super.onActivityCreated(bundle);
-    }
-
-
-    @Override
     public void onSaveInstanceState(Bundle outState) {
-        outState.putBundle(BUNDLE_TAG, mMultiSelector.saveSelectionStates());
+        ArrayList<Integer> selectedPositions = new ArrayList<>();
+        for (Log log : mSelectedLogs) {
+            selectedPositions.add(mLogs.indexOf(log));
+        }
+        outState.putIntegerArrayList(BUNDLE_TAG, selectedPositions);
         super.onSaveInstanceState(outState);
     }
 
@@ -138,6 +118,16 @@ public class LogsFragment extends Fragment {
         mRecyclerView.setLayoutManager(new LinearLayoutManager(getActivity()));
         mRecyclerView.setAdapter(adapter);
 
+
+        if (savedInstanceState != null) {
+            List<Integer> selectedPositions = savedInstanceState.getIntegerArrayList(BUNDLE_TAG);
+            if (selectedPositions != null && !selectedPositions.isEmpty()) {
+                for (int position : selectedPositions) {
+                    mSelectedLogs.add(mLogs.get(position));
+                }
+                startDeleteMode();
+            }
+        }
 
         if (selectedLog != null) selectLog(selectedLog);
 
@@ -314,41 +304,54 @@ public class LogsFragment extends Fragment {
     }
 
 
-    private ModalMultiSelectorCallback mDeleteMode = new ModalMultiSelectorCallback(mMultiSelector) {
+    private void startDeleteMode() {
+        mDeleteActionMode = ((AppCompatActivity) getActivity()).startSupportActionMode(mDeleteModeCallback);
+    }
+
+    private void toggleSelection(Log log) {
+        if (!mSelectedLogs.remove(log)) {
+            mSelectedLogs.add(log);
+        }
+        mRecyclerView.getAdapter().notifyItemChanged(mLogs.indexOf(log));
+        if (mSelectedLogs.isEmpty() && mDeleteActionMode != null) {
+            mDeleteActionMode.finish();
+        }
+    }
+
+    private final ActionMode.Callback mDeleteModeCallback = new ActionMode.Callback() {
 
         @Override
         public boolean onCreateActionMode(ActionMode actionMode, Menu menu) {
-            super.onCreateActionMode(actionMode, menu);
             getActivity().getMenuInflater().inflate(R.menu.log_list_item_context, menu);
             return true;
         }
 
         @Override
-        public boolean onActionItemClicked(ActionMode actionMode, MenuItem menuItem) {
-            if (menuItem.getItemId() == R.id.menu_item_delete_log) {
-                actionMode.finish();
-
-                List<Log> itemsClicked = new ArrayList<>();
-
-
-                for (int i = mLogs.size(); i >= 0; i--) {
-                    if (mMultiSelector.isSelected(i, 0)) {
-                        itemsClicked.add(mLogs.get(i));
-                    }
-                }
-
-                delete(itemsClicked);
-
-                mMultiSelector.clearSelections();
-                return true;
-
-            }
+        public boolean onPrepareActionMode(ActionMode actionMode, Menu menu) {
             return false;
+        }
+
+        @Override
+        public boolean onActionItemClicked(ActionMode actionMode, MenuItem menuItem) {
+            if (menuItem.getItemId() != R.id.menu_item_delete_log) {
+                return false;
+            }
+            List<Log> logsToDelete = new ArrayList<>(mSelectedLogs);
+            actionMode.finish();
+            delete(logsToDelete);
+            return true;
+        }
+
+        @Override
+        public void onDestroyActionMode(ActionMode actionMode) {
+            mDeleteActionMode = null;
+            mSelectedLogs.clear();
+            mRecyclerView.getAdapter().notifyDataSetChanged();
         }
     };
 
 
-    public class LogHolder extends SwappingHolder implements View.OnClickListener,
+    public class LogHolder extends RecyclerView.ViewHolder implements View.OnClickListener,
             View.OnLongClickListener {
 
         private TextView mName;
@@ -361,7 +364,7 @@ public class LogsFragment extends Fragment {
         private Log mLog;
 
         public LogHolder(View v) {
-            super(v, mMultiSelector);
+            super(v);
 
             mName = v.findViewById(R.id.log_name);
             mCompressedSize = v.findViewById(R.id.log_compressed_size);
@@ -378,6 +381,7 @@ public class LogsFragment extends Fragment {
 
         public void bindLog(Log log) {
             mLog = log;
+            itemView.setActivated(mSelectedLogs.contains(log));
 
             mName.setText(log.getName());
             mDateTime.setText(DateFormat.getDateTimeInstance().format(log.getRecordTimes().startTime * 1000));
@@ -415,7 +419,9 @@ public class LogsFragment extends Fragment {
             if (mLog == null) {
                 return;
             }
-            if (!mMultiSelector.tapSelection(this)) {
+            if (mDeleteActionMode != null) {
+                toggleSelection(mLog);
+            } else {
                 selectLog(mLog);
             }
 
@@ -424,8 +430,10 @@ public class LogsFragment extends Fragment {
         @Override
         public boolean onLongClick(View v) {
 
-            ((AppCompatActivity) getActivity()).startSupportActionMode(mDeleteMode);
-            mMultiSelector.setSelected(this, true);
+            if (mDeleteActionMode == null) {
+                startDeleteMode();
+            }
+            toggleSelection(mLog);
             return true;
         }
 
