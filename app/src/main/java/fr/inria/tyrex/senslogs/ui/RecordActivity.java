@@ -1,7 +1,9 @@
 package fr.inria.tyrex.senslogs.ui;
 
 import android.content.Intent;
+import android.os.Bundle;
 
+import androidx.activity.OnBackPressedCallback;
 import androidx.fragment.app.Fragment;
 
 import fr.inria.tyrex.senslogs.ui.utils.SingleFragmentActivity;
@@ -20,8 +22,14 @@ public class RecordActivity extends SingleFragmentActivity {
 
 
     @Override
-    public void onBackPressed() {
-        fragment.cancelAction();
+    public void onCreate(Bundle savedInstanceState) {
+        super.onCreate(savedInstanceState);
+        getOnBackPressedDispatcher().addCallback(this, new OnBackPressedCallback(true) {
+            @Override
+            public void handleOnBackPressed() {
+                fragment.cancelAction();
+            }
+        });
     }
 
     @Override

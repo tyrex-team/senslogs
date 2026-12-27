@@ -2,9 +2,8 @@ package fr.inria.tyrex.senslogs.ui;
 
 import android.Manifest;
 import android.app.ProgressDialog;
+import android.content.ClipData;
 import android.content.Intent;
-import android.content.pm.PackageManager;
-import android.content.pm.ResolveInfo;
 import android.net.Uri;
 import android.os.Bundle;
 import android.text.Html;
@@ -262,17 +261,10 @@ public class LogsFragment extends Fragment {
         Intent shareIntent = new Intent();
         shareIntent.setAction(Intent.ACTION_SEND);
         shareIntent.putExtra(Intent.EXTRA_STREAM, zipUri);
+        shareIntent.setClipData(ClipData.newRawUri(null, zipUri));
+        shareIntent.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
         shareIntent.setType("application/zip");
         Intent chooser = Intent.createChooser(shareIntent, getText(R.string.send_to));
-
-        // https://stackoverflow.com/a/59439316/2239938
-        List<ResolveInfo> resInfoList = getContext().getPackageManager()
-                .queryIntentActivities(chooser, PackageManager.MATCH_DEFAULT_ONLY);
-        for (ResolveInfo resolveInfo : resInfoList) {
-            String packageName = resolveInfo.activityInfo.packageName;
-            getContext().grantUriPermission(packageName, zipUri,
-                    Intent.FLAG_GRANT_WRITE_URI_PERMISSION | Intent.FLAG_GRANT_READ_URI_PERMISSION);
-        }
 
         startActivityForResult(chooser, REQUEST_CODE_SHARE);
     }

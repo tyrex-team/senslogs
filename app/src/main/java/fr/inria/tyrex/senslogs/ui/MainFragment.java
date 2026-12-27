@@ -97,6 +97,25 @@ public class MainFragment extends Fragment {
         return mRootView;
     }
 
+    @Override
+    public void onResume() {
+        super.onResume();
+        updateStartButton();
+    }
+
+    private void updateStartButton() {
+        boolean hasRecordableSensor = false;
+        for (Sensor sensor : mPreferencesManager.getSelectedSensors().keySet()) {
+            if (sensor.checkPermission(getContext())) {
+                hasRecordableSensor = true;
+                break;
+            }
+        }
+        View startButton = mRootView.findViewById(R.id.start_pause);
+        startButton.setEnabled(hasRecordableSensor);
+        startButton.setAlpha(hasRecordableSensor ? 1f : 0.3f);
+    }
+
 
     @Override
     public void onCreateOptionsMenu(final Menu menu, MenuInflater inflater) {
@@ -196,6 +215,7 @@ public class MainFragment extends Fragment {
             view.setChecked(false);
             mCheckboxAskingForPermission = view;
         }
+        updateStartButton();
     }
 
 
@@ -339,6 +359,7 @@ public class MainFragment extends Fragment {
         if (requestCode == MY_PERMISSIONS_REQUEST && grantResults.length > 0) {
             mCheckboxAskingForPermission.setChecked(grantResults[0] == PackageManager.PERMISSION_GRANTED);
         }
+        updateStartButton();
     }
 
 }

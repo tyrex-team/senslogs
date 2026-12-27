@@ -29,6 +29,8 @@ public class WifiSensor extends Sensor implements FieldsWritableObject {
     transient private double mStartTimeMinusBoot;
 
     transient private long mTimeStartScan;
+    transient private final Handler mRescanHandler = new Handler(Looper.getMainLooper());
+    transient private Runnable mRescanRunnable;
 
     public static WifiSensor getInstance() {
         if (instance == null) {
@@ -101,17 +103,17 @@ public class WifiSensor extends Sensor implements FieldsWritableObject {
         mStartTime = recordTimes.startTime;
         mStartTimeMinusBoot = recordTimes.startTime - recordTimes.bootTime;
 
-        final Handler handler = new Handler(Looper.getMainLooper());
-        final Runnable runnableRescan = new Runnable() {
+        mRescanRunnable = new Runnable() {
             public void run() {
-                handler.postDelayed(this, 1000);
+                mRescanHandler.postDelayed(this, 1000);
 
                 if (System.currentTimeMillis() - mTimeStartScan > 6000) {
                     wifiManager.startScan();
+                    mTimeStartScan = System.currentTimeMillis();
                 }
             }
         };
-        handler.post(runnableRescan);
+        mRescanHandler.post(mRescanRunnable);
     }
 
     @Override
@@ -121,6 +123,7 @@ public class WifiSensor extends Sensor implements FieldsWritableObject {
             return;
         }
 
+        mRescanHandler.removeCallbacks(mRescanRunnable);
         context.unregisterReceiver(mWifiScanReceiver);
         mWifiScanReceiver = null;
     }
@@ -133,6 +136,11 @@ public class WifiSensor extends Sensor implements FieldsWritableObject {
     private class WifiScanReceiver extends BroadcastReceiver {
 
         public void onReceive(Context c, Intent intent) {
+            // Throttled scans broadcast stale cached results; rescanning on them loops.
+            if (!intent.getBooleanExtra(WifiManager.EXTRA_RESULTS_UPDATED, false)) {
+                return;
+            }
+
             double systemTimestamp = System.currentTimeMillis() / 1e3d - mStartTime;
 
             final WifiManager wifiManager = (WifiManager) c.getSystemService(Context.WIFI_SERVICE);
