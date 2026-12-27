@@ -6,7 +6,6 @@ import android.app.PendingIntent;
 import android.content.Context;
 import android.content.Intent;
 import android.content.IntentFilter;
-import android.content.pm.PackageManager;
 import android.content.res.Resources;
 import android.nfc.NdefMessage;
 import android.nfc.NdefRecord;
@@ -80,8 +79,8 @@ public class NfcSensor extends Sensor implements FieldsWritableObject {
     }
 
     @Override
-    public boolean checkPermission(Context context) {
-        return context.checkSelfPermission(Manifest.permission.NFC) == PackageManager.PERMISSION_GRANTED;
+    public String[] getRequiredPermissions() {
+        return new String[]{Manifest.permission.NFC};
     }
 
     @Override

@@ -1,7 +1,6 @@
 package fr.inria.tyrex.senslogs.model.sensors;
 
 import android.content.Context;
-import android.content.pm.PackageManager;
 import android.content.res.Resources;
 import android.location.Location;
 import android.location.LocationListener;
@@ -71,8 +70,8 @@ public class NmeaSensor extends Sensor implements FieldsWritableObject {
     }
 
     @Override
-    public boolean checkPermission(Context context) {
-        return context.checkSelfPermission(android.Manifest.permission.ACCESS_FINE_LOCATION) == PackageManager.PERMISSION_GRANTED;
+    public String[] getRequiredPermissions() {
+        return new String[]{android.Manifest.permission.ACCESS_FINE_LOCATION};
     }
 
 

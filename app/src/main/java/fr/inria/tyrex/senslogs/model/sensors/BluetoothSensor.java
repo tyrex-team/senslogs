@@ -2,7 +2,6 @@ package fr.inria.tyrex.senslogs.model.sensors;
 
 import android.Manifest;
 import android.content.Context;
-import android.content.pm.PackageManager;
 import android.content.res.Resources;
 
 import fr.inria.tyrex.senslogs.R;
@@ -67,8 +66,8 @@ public class BluetoothSensor extends Sensor implements FieldsWritableObject {
     }
 
     @Override
-    public boolean checkPermission(Context context) {
-        return context.checkSelfPermission(Manifest.permission.BLUETOOTH) == PackageManager.PERMISSION_GRANTED;
+    public String[] getRequiredPermissions() {
+        return new String[]{Manifest.permission.BLUETOOTH};
     }
 
     @Override

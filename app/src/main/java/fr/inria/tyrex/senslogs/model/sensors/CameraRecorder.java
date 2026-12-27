@@ -114,9 +114,8 @@ public class CameraRecorder extends Sensor {
     }
 
     @Override
-    public boolean checkPermission(Context context) {
-        return context.checkSelfPermission(Manifest.permission.CAMERA) == PackageManager.PERMISSION_GRANTED ||
-                context.checkSelfPermission(Manifest.permission.RECORD_AUDIO) == PackageManager.PERMISSION_GRANTED;
+    public String[] getRequiredPermissions() {
+        return new String[]{Manifest.permission.CAMERA, Manifest.permission.RECORD_AUDIO};
     }
 
     @Override

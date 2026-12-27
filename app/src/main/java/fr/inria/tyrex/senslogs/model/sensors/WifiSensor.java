@@ -5,7 +5,6 @@ import android.content.BroadcastReceiver;
 import android.content.Context;
 import android.content.Intent;
 import android.content.IntentFilter;
-import android.content.pm.PackageManager;
 import android.content.res.Resources;
 import android.net.wifi.ScanResult;
 import android.net.wifi.WifiManager;
@@ -81,8 +80,8 @@ public class WifiSensor extends Sensor implements FieldsWritableObject {
     }
 
     @Override
-    public boolean checkPermission(Context context) {
-        return context.checkSelfPermission(Manifest.permission.ACCESS_COARSE_LOCATION) == PackageManager.PERMISSION_GRANTED;
+    public String[] getRequiredPermissions() {
+        return new String[]{Manifest.permission.ACCESS_FINE_LOCATION};
     }
 
     @Override
