@@ -7,10 +7,7 @@ import android.location.Location;
 import android.location.LocationListener;
 import android.location.LocationManager;
 import android.location.OnNmeaMessageListener;
-import android.os.Build;
 import android.os.Bundle;
-
-import androidx.annotation.RequiresApi;
 
 import fr.inria.tyrex.senslogs.R;
 import fr.inria.tyrex.senslogs.model.FieldsWritableObject;
@@ -69,18 +66,16 @@ public class NmeaSensor extends Sensor implements FieldsWritableObject {
     @Override
     public boolean exists(Context context) {
 
-        return Build.VERSION.SDK_INT >= Build.VERSION_CODES.N;
+        return true;
 
     }
 
     @Override
     public boolean checkPermission(Context context) {
-        return !(Build.VERSION.SDK_INT >= 23 &&
-                context.checkSelfPermission(android.Manifest.permission.ACCESS_FINE_LOCATION) != PackageManager.PERMISSION_GRANTED);
+        return context.checkSelfPermission(android.Manifest.permission.ACCESS_FINE_LOCATION) == PackageManager.PERMISSION_GRANTED;
     }
 
 
-    @RequiresApi(api = Build.VERSION_CODES.N)
     @Override
     public void start(Context context, Settings settings, Log.RecordTimes recordTimes) {
         LocationManager locationManager = (LocationManager)
@@ -96,7 +91,6 @@ public class NmeaSensor extends Sensor implements FieldsWritableObject {
         mStartTime = recordTimes.startTime;
     }
 
-    @RequiresApi(api = Build.VERSION_CODES.N)
     @Override
     public void stop(Context context) {
         LocationManager locationManager = (LocationManager)
@@ -133,7 +127,6 @@ public class NmeaSensor extends Sensor implements FieldsWritableObject {
         }
     };
 
-    @RequiresApi(api = Build.VERSION_CODES.N)
     transient private OnNmeaMessageListener mNmeaListener = new OnNmeaMessageListener() {
         @Override
         public void onNmeaMessage(String nmea, long timestamp) {

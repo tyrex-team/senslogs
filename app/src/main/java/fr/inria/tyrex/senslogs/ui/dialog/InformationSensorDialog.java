@@ -2,7 +2,6 @@ package fr.inria.tyrex.senslogs.ui.dialog;
 
 import android.app.Dialog;
 import android.hardware.Sensor;
-import android.os.Build;
 import android.os.Bundle;
 
 import androidx.annotation.NonNull;
@@ -58,13 +57,9 @@ public class InformationSensorDialog extends DialogFragment {
             ((TextView) v.findViewById(R.id.sensor_power)).setText(
                     String.format(getString(R.string.milli_ampere), sensor.getPower()));
 
-            if (Build.VERSION.SDK_INT >= 20) {
-                ((TextView) v.findViewById(R.id.sensor_type)).setText(sensor.getStringType());
-            } else {
-                v.findViewById(R.id.sensor_type_layout).setVisibility(View.GONE);
-            }
+            ((TextView) v.findViewById(R.id.sensor_type)).setText(sensor.getStringType());
 
-            if (Build.VERSION.SDK_INT >= 21 && sensor.getMaxDelay() != 0) {
+            if (sensor.getMaxDelay() != 0) {
                 ((TextView) v.findViewById(R.id.sensor_max_delay)).setText(
                         String.format(getString(R.string.micro_seconds), sensor.getMaxDelay()));
             } else {

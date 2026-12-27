@@ -4,7 +4,6 @@ import android.app.Activity;
 import android.content.Intent;
 import android.nfc.NfcAdapter;
 import android.nfc.Tag;
-import android.os.Build;
 import android.os.Bundle;
 import android.os.Handler;
 
@@ -83,10 +82,8 @@ public class RecordFragment extends Fragment {
         mRecordTimestampButton = rootView.findViewById(R.id.record_timestamp);
 
 
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP) {
-            EnterSharedElementTextSizeHandler handler = new EnterSharedElementTextSizeHandler(getActivity());
-            handler.addTextViewSizeResource(mTimerTextView, R.dimen.timer_small_text_size, R.dimen.timer_large_text_size);
-        }
+        EnterSharedElementTextSizeHandler handler = new EnterSharedElementTextSizeHandler(getActivity());
+        handler.addTextViewSizeResource(mTimerTextView, R.dimen.timer_small_text_size, R.dimen.timer_large_text_size);
 
         mStartPauseButton.setOnClickListener(v -> {
             if (mRecorder.isRecording()) {

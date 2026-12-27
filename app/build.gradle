@@ -4,7 +4,7 @@ android {
 
     defaultConfig {
         applicationId "fr.inria.tyrex.senslogs"
-        minSdk 21
+        minSdk 26
         compileSdk 34
         targetSdk 34
         versionCode 5

@@ -1,7 +1,6 @@
 package fr.inria.tyrex.senslogs.model.sensors;
 
 import android.Manifest;
-import android.annotation.TargetApi;
 import android.content.Context;
 import android.content.pm.PackageManager;
 import android.content.res.Resources;
@@ -14,7 +13,6 @@ import android.hardware.camera2.CameraMetadata;
 import android.hardware.camera2.CaptureRequest;
 import android.media.CamcorderProfile;
 import android.media.MediaRecorder;
-import android.os.Build;
 import android.os.Handler;
 import android.os.HandlerThread;
 
@@ -39,7 +37,6 @@ import static android.media.CamcorderProfile.QUALITY_CIF;
  * @author Mark - Initial class here: https://stackoverflow.com/questions/37767511/camera2-video-recording-without-preview-on-android-mp4-output-file-not-fully-pl
  * @author Thibaud - Keep the same process but fit for customization
  */
-@androidx.annotation.RequiresApi(api = Build.VERSION_CODES.LOLLIPOP)
 public class CameraRecorder extends Sensor {
 
     transient private final static String CAMERA_THREAD = "camera";
@@ -118,9 +115,8 @@ public class CameraRecorder extends Sensor {
 
     @Override
     public boolean checkPermission(Context context) {
-        return !(Build.VERSION.SDK_INT >= 23 &&
-                context.checkSelfPermission(Manifest.permission.CAMERA) != PackageManager.PERMISSION_GRANTED &&
-                context.checkSelfPermission(Manifest.permission.RECORD_AUDIO) != PackageManager.PERMISSION_GRANTED);
+        return context.checkSelfPermission(Manifest.permission.CAMERA) == PackageManager.PERMISSION_GRANTED ||
+                context.checkSelfPermission(Manifest.permission.RECORD_AUDIO) == PackageManager.PERMISSION_GRANTED;
     }
 
     @Override
@@ -167,8 +163,7 @@ public class CameraRecorder extends Sensor {
             Integer sensorOrientation = characteristics.get(CameraCharacteristics.SENSOR_ORIENTATION);
 
             mMediaRecorder = new MediaRecorder();
-            mMediaRecorder.setAudioSource(Build.VERSION.SDK_INT >= Build.VERSION_CODES.N ?
-                    MediaRecorder.AudioSource.UNPROCESSED : MediaRecorder.AudioSource.CAMCORDER);
+            mMediaRecorder.setAudioSource(MediaRecorder.AudioSource.UNPROCESSED);
             mMediaRecorder.setVideoSource(MediaRecorder.VideoSource.SURFACE);
             mMediaRecorder.setOutputFile(videoPath);
             mMediaRecorder.setOrientationHint(sensorOrientation == null ? 0 : sensorOrientation);

@@ -4,7 +4,6 @@ import android.Manifest;
 import android.app.Activity;
 import android.content.Intent;
 import android.content.pm.PackageManager;
-import android.os.Build;
 import android.os.Bundle;
 
 import androidx.annotation.NonNull;
@@ -212,24 +211,17 @@ public class MainFragment extends Fragment {
 
         Intent intent = new Intent(getActivity(), RecordActivity.class);
 
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP) {
+        View playerView = mRootView.findViewById(R.id.player);
+        View startPauseButton = mRootView.findViewById(R.id.start_pause);
+        View timerView = mRootView.findViewById(R.id.timer);
 
-            View playerView = mRootView.findViewById(R.id.player);
-            View startPauseButton = mRootView.findViewById(R.id.start_pause);
-            View timerView = mRootView.findViewById(R.id.timer);
+        Pair<View, String> pair1 = Pair.create(playerView, playerView.getTransitionName());
+        Pair<View, String> pair2 = Pair.create(startPauseButton, startPauseButton.getTransitionName());
+        Pair<View, String> pair3 = Pair.create(timerView, timerView.getTransitionName());
 
-            Pair<View, String> pair1 = Pair.create(playerView, playerView.getTransitionName());
-            Pair<View, String> pair2 = Pair.create(startPauseButton, startPauseButton.getTransitionName());
-            Pair<View, String> pair3 = Pair.create(timerView, timerView.getTransitionName());
-
-            ActivityOptionsCompat options = ActivityOptionsCompat.makeSceneTransitionAnimation(getActivity(),
-                    pair1, pair2, pair3);
-//            Utils.startActivityForResult(this, intent, REQUEST_CODE_RECORDER, options.toBundle());
-            getActivity().startActivityFromFragment(this, intent, REQUEST_CODE_RECORDER, options.toBundle());
-
-        } else {
-            startActivityForResult(intent, REQUEST_CODE_RECORDER);
-        }
+        ActivityOptionsCompat options = ActivityOptionsCompat.makeSceneTransitionAnimation(getActivity(),
+                pair1, pair2, pair3);
+        getActivity().startActivityFromFragment(this, intent, REQUEST_CODE_RECORDER, options.toBundle());
     }
 
 

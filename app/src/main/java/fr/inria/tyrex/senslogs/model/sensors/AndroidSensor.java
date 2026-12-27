@@ -5,7 +5,6 @@ import android.content.res.Resources;
 import android.hardware.SensorEvent;
 import android.hardware.SensorEventListener;
 import android.hardware.SensorManager;
-import android.os.Build;
 import android.os.SystemClock;
 
 import fr.inria.tyrex.senslogs.R;
@@ -97,10 +96,7 @@ public class AndroidSensor extends Sensor implements FieldsWritableObject {
         }
         // If file name is in resource file
         else {
-            outputName = context.getString(R.string.file_name_unknown);
-            if (Build.VERSION.SDK_INT >= 20) {
-                outputName = String.format(outputName, mSensor.getStringType());
-            }
+            outputName = String.format(context.getString(R.string.file_name_unknown), mSensor.getStringType());
         }
 
         SensorManager sensorManager = (SensorManager) context.getSystemService(Context.SENSOR_SERVICE);
@@ -264,11 +260,9 @@ public class AndroidSensor extends Sensor implements FieldsWritableObject {
                     timestampFormat = TimestampFormat.UNIX_NANO;
                 }
 
-                if (Build.VERSION.SDK_INT >= 17) {
-                    double diff2 = Math.abs(event.timestamp / 1e9d - SystemClock.elapsedRealtimeNanos() / 1e9d);
-                    if (diff2 < 10) {
-                        timestampFormat = TimestampFormat.BOOT_NANO;
-                    }
+                double diff2 = Math.abs(event.timestamp / 1e9d - SystemClock.elapsedRealtimeNanos() / 1e9d);
+                if (diff2 < 10) {
+                    timestampFormat = TimestampFormat.BOOT_NANO;
                 }
 
                 double diff3 = Math.abs(event.timestamp / 1e9d - System.nanoTime() / 1e9d);
