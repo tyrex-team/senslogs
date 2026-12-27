@@ -7,6 +7,8 @@ import android.content.pm.PackageManager;
 import android.os.Build;
 import android.os.Bundle;
 
+import androidx.appcompat.app.AlertDialog;
+
 import androidx.activity.result.ActivityResultLauncher;
 import androidx.activity.result.contract.ActivityResultContracts;
 
@@ -32,9 +34,12 @@ import android.widget.CompoundButton;
 import android.widget.ExpandableListView;
 
 import java.io.IOException;
+import java.text.DateFormat;
+import java.text.SimpleDateFormat;
 import java.util.Collections;
 import java.util.LinkedList;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 
 import fr.inria.tyrex.senslogs.Application;
@@ -83,6 +88,8 @@ public class MainFragment extends Fragment {
     // A scene transition started before resume never ends and leaves RecordActivity invisible.
     private boolean mStartRecordingOnResume = false;
 
+    private AlertDialog mInterruptedDialog;
+
     @Override
     public void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
@@ -118,7 +125,37 @@ public class MainFragment extends Fragment {
         if (mStartRecordingOnResume) {
             mStartRecordingOnResume = false;
             startRecording();
+        } else if (mRecorder.hasSession()) {
+            startActivityForResult(new Intent(getActivity(), RecordActivity.class), REQUEST_CODE_RECORDER);
+        } else {
+            offerInterruptedRecording();
         }
+    }
+
+    private void offerInterruptedRecording() {
+        final Log interrupted = mLogManager.getActiveLog();
+        if (interrupted == null || (mInterruptedDialog != null && mInterruptedDialog.isShowing())) {
+            return;
+        }
+        final String startDate = DateFormat.getDateTimeInstance().format(
+                interrupted.getRecordTimes().startTime * 1000);
+        mInterruptedDialog = new AlertDialog.Builder(getActivity())
+                .setTitle(R.string.record_interrupted_title)
+                .setMessage(getString(R.string.record_interrupted_message, startDate))
+                .setCancelable(false)
+                .setPositiveButton(R.string.record_interrupted_save, (dialog, which) -> {
+                    try {
+                        onLogSaved(mRecorder.recover(interrupted,
+                                getString(R.string.record_interrupted_name, new SimpleDateFormat(
+                                        "yyyy-MM-dd HH-mm", Locale.US).format(
+                                        interrupted.getRecordTimes().startTime * 1000))));
+                    } catch (IOException e) {
+                        android.util.Log.e(Application.LOG_TAG, "Cannot recover interrupted record", e);
+                    }
+                })
+                .setNegativeButton(R.string.record_interrupted_discard,
+                        (dialog, which) -> mRecorder.discard(interrupted))
+                .show();
     }
 
     private void updateStartButton() {
@@ -308,16 +345,24 @@ public class MainFragment extends Fragment {
             final Log log = mLogManager.getLogs().get(data.getIntExtra(RecordFragment.RESULT_LOG, -1));
 
             if (log != null) {
-
-                Snackbar snackbar = Snackbar
-                        .make(mRootView, Html.fromHtml(String.format(
-                                getString(R.string.record_data_saved), log.getName())),
-                                Snackbar.LENGTH_LONG)
-                        .setAction(R.string.record_data_saved_see, view -> startLogsActivity(log));
-                snackbar.show();
+                onLogSaved(log);
+                return;
             }
         }
 
+        updateLogsMenuItem();
+    }
+
+    private void onLogSaved(Log log) {
+        Snackbar.make(mRootView, Html.fromHtml(String.format(
+                        getString(R.string.record_data_saved), log.getName())),
+                        Snackbar.LENGTH_LONG)
+                .setAction(R.string.record_data_saved_see, view -> startLogsActivity(log))
+                .show();
+        updateLogsMenuItem();
+    }
+
+    private void updateLogsMenuItem() {
         if (mActionLogMenuItem != null &&
                 !mActionLogMenuItem.isVisible() &&
                 mLogManager.getLogs().size() > 0) {

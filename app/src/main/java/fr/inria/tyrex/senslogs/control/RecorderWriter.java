@@ -74,6 +74,11 @@ public class RecorderWriter {
 
     }
 
+    public void attach(Log log) {
+        mOutputDirectory = log.getTemporaryFolder();
+        mFileNames = new ArrayList<>(Arrays.asList(mOutputDirectory.list()));
+    }
+
     public void updateVideoPath() {
         CameraRecorder cameraRecorder = CameraRecorder.getInstance();
         String fileName = avoidDuplicateFiles(mFileNames,

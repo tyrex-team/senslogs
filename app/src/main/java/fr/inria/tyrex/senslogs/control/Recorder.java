@@ -80,6 +80,14 @@ public class Recorder {
         // We need to create a new instance because writer is used during zip creation task
         mRecorderWriter = new RecorderWriter(mContext);
         mRecorderWriter.init(mLog);
+
+        if (calibration == null) {
+            mLogsManager.setActiveLog(mLog);
+        }
+    }
+
+    public boolean hasSession() {
+        return isInitialized;
     }
 
 
@@ -151,6 +159,9 @@ public class Recorder {
         }
 
         mLog.getRecordTimes().endTime = System.currentTimeMillis() / 1e3d;
+        if (!(mLog instanceof CalibrationLog)) {
+            mLogsManager.setActiveLog(mLog);
+        }
         isRecording = false;
     }
 
@@ -165,6 +176,7 @@ public class Recorder {
         mRecorderWriter.removeFiles();
         isInitialized = false;
         isRecording = false;
+        mLogsManager.clearActiveLog();
         stopRecordingService();
     }
 
@@ -180,25 +192,62 @@ public class Recorder {
 
         resetTimer();
 
+        archive(mRecorderWriter, mLog, title, user, positionOrientation, comment);
+
+        isInitialized = false;
+        stopRecordingService();
+
+        return mLog;
+    }
+
+    /**
+     * Saves what an interrupted session wrote before its process died; position references are lost.
+     */
+    public Log recover(Log log, String title) throws IOException {
+        File folder = log.getTemporaryFolder();
+        if (log.getRecordTimes().endTime == 0) {
+            long lastWrite = folder.lastModified();
+            for (File file : folder.listFiles()) {
+                lastWrite = Math.max(lastWrite, file.lastModified());
+            }
+            log.getRecordTimes().endTime = lastWrite / 1e3d;
+        }
+
+        RecorderWriter writer = new RecorderWriter(mContext);
+        writer.attach(log);
+        archive(writer, log, title, null, null, null);
+        return log;
+    }
+
+    public void discard(Log log) {
+        RecorderWriter writer = new RecorderWriter(mContext);
+        writer.attach(log);
+        writer.removeFiles();
+        mLogsManager.clearActiveLog();
+    }
+
+    private void archive(final RecorderWriter writer, Log log, String title, String user,
+                         String positionOrientation, String comment) throws IOException {
+
         // Set title to unknown if null and replace non word characters by underscore
         if (title == null || title.isEmpty()) {
             title = mContext.getString(R.string.record_finished_empty_filename);
         }
         String filename = title.replaceAll("\\W+", "_");
 
-        mLog.setName(title);
-        mLog.setUser(user);
-        mLog.setComment(comment);
-        mLog.setPositionOrientation(positionOrientation);
-        mLog.setUncompressedSize(mRecorderWriter.getDataSize());
+        log.setName(title);
+        log.setUser(user);
+        log.setComment(comment);
+        log.setPositionOrientation(positionOrientation);
+        log.setUncompressedSize(writer.getDataSize());
 
 
         // Create Zip File
-        final Pair<File, ZipCreationTask> zipCreationPair = mRecorderWriter.createZipFile(filename, mLog);
+        final Pair<File, ZipCreationTask> zipCreationPair = writer.createZipFile(filename, log);
         final File zipFile = zipCreationPair.first;
         final ZipCreationTask zipTask = zipCreationPair.second;
 
-        mLog.setZipCreationTask(zipTask);
+        log.setZipCreationTask(zipTask);
 
         zipTask.addListener(new ZipCreationTask.ZipCreationListener() {
             @Override
@@ -208,19 +257,15 @@ public class Recorder {
             @Override
             public void onTaskFinished(File outputFile, long fileSize) {
                 // Remove files when recorder finished
-                mRecorderWriter.removeFiles();
+                writer.removeFiles();
                 zipTask.removeListener(this);
             }
         });
 
-        mLog.setZipFile(zipFile);
+        log.setZipFile(zipFile);
 
-        mLogsManager.addLog(mLog);
-
-        isInitialized = false;
-        stopRecordingService();
-
-        return mLog;
+        mLogsManager.addLog(log);
+        mLogsManager.clearActiveLog();
     }
 
 
@@ -251,7 +296,7 @@ public class Recorder {
     private long computeTime;
 
     public long getCurrentTime() {
-        return computeTime + System.currentTimeMillis() - firstTime;
+        return isRecording ? computeTime + System.currentTimeMillis() - firstTime : computeTime;
     }
 
     private void startTimer() {

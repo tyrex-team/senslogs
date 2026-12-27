@@ -100,9 +100,7 @@ public class RecordFragment extends Fragment {
         mRecordCancelTextView.setOnClickListener(v -> cancelAction());
         mRecordFinishTextView.setOnClickListener(v -> finishAction());
 
-        mRecordFinishTextView.setEnabled(false);
-        mRecordCancelTextView.setEnabled(false);
-
+        showRecordingState(mRecorder.isRecording());
 
         mRecordTimestampButton.setOnClickListener(v -> {
             mRecorder.addReference(0, 0, null);
@@ -118,6 +116,9 @@ public class RecordFragment extends Fragment {
     public void onResume() {
         super.onResume();
 
+        mTimerTextView.setText(StringsFormat.getDurationMs(mRecorder.getCurrentTime()));
+        mDataSizeTextView.setText(StringsFormat.getSize(getResources(), mRecorder.getDataSize(),
+                new DecimalFormat("#0")));
         if (mRecorder.isRecording()) {
             mDataSizeHandler.post(mDataSizeRunnable);
             mTimerHandler.post(mTimerRunnable);
@@ -144,14 +145,17 @@ public class RecordFragment extends Fragment {
     }
 
 
+    private void showRecordingState(boolean recording) {
+        mStartPauseButton.setBackgroundResource(recording ? R.drawable.ic_record_pause : R.drawable.ic_record);
+        mStartPauseButton.setContentDescription(getString(recording ? R.string.record_pause : R.string.record_start));
+        mRecordFinishTextView.setEnabled(!recording);
+        mRecordCancelTextView.setEnabled(!recording);
+        mRecordTimestampButton.setEnabled(recording);
+    }
+
     private void onPlayClick() {
 
-        mStartPauseButton.setBackgroundResource(R.drawable.ic_record_pause);
-        mStartPauseButton.setContentDescription(getString(R.string.record_pause));
-
-        mRecordFinishTextView.setEnabled(false);
-        mRecordCancelTextView.setEnabled(false);
-        mRecordTimestampButton.setEnabled(true);
+        showRecordingState(true);
 
         try {
             mRecorder.play();
@@ -167,12 +171,7 @@ public class RecordFragment extends Fragment {
 
     private void onPauseClick() {
 
-        mStartPauseButton.setBackgroundResource(R.drawable.ic_record);
-        mStartPauseButton.setContentDescription(getString(R.string.record_start));
-
-        mRecordFinishTextView.setEnabled(true);
-        mRecordCancelTextView.setEnabled(true);
-        mRecordTimestampButton.setEnabled(false);
+        showRecordingState(false);
 
         mRecorder.pause();
 

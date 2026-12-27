@@ -32,6 +32,7 @@ public class LogsDataSource {
 
     private final static String PREF_FILE = "Logs";
     private final static String KEY_LOGS_LIST = "logs-list";
+    private final static String KEY_ACTIVE_LOG = "active-log";
 
     private final SharedPreferences mPreferences;
     private final Gson mGson;
@@ -102,6 +103,19 @@ public class LogsDataSource {
         }
 
         return logs;
+    }
+
+    public void setActiveLog(Log log) {
+        mPreferences.edit().putString(KEY_ACTIVE_LOG, mGson.toJson(log)).commit();
+    }
+
+    public Log getActiveLog() {
+        String json = mPreferences.getString(KEY_ACTIVE_LOG, null);
+        return json == null ? null : mGson.fromJson(json, Log.class);
+    }
+
+    public void clearActiveLog() {
+        mPreferences.edit().remove(KEY_ACTIVE_LOG).commit();
     }
 
     public void removeAll() {

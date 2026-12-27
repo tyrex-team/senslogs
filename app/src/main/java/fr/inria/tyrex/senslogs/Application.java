@@ -67,6 +67,10 @@ public class Application extends android.app.Application {
         for (Log log : mLogsManager.getLogs()) {
             logFiles.add(log.getZipFile());
         }
+        Log activeLog = mLogsManager.getActiveLog();
+        if (activeLog != null) {
+            logFiles.add(activeLog.getTemporaryFolder());
+        }
 
         for (File child : getFilesDir().listFiles())
             if (!logFiles.contains(child))

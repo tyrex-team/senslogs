@@ -38,6 +38,21 @@ public class LogsManager {
     }
 
 
+    /**
+     * The log being recorded, kept on disk so it can be recovered if the process dies.
+     */
+    public void setActiveLog(Log log) {
+        mDataSource.setActiveLog(log);
+    }
+
+    public Log getActiveLog() {
+        return mDataSource.getActiveLog();
+    }
+
+    public void clearActiveLog() {
+        mDataSource.clearActiveLog();
+    }
+
     public void deleteLog(Log log) {
         if (!log.getZipFile().delete()) {
             android.util.Log.e(Application.LOG_TAG, "Cannot delete log file");
