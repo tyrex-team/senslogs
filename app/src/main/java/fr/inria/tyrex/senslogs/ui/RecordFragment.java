@@ -6,6 +6,8 @@ import android.nfc.NfcAdapter;
 import android.nfc.Tag;
 import android.os.Bundle;
 import android.os.Handler;
+import android.os.VibrationEffect;
+import android.os.Vibrator;
 
 import androidx.fragment.app.Fragment;
 import androidx.fragment.app.FragmentManager;
@@ -102,7 +104,11 @@ public class RecordFragment extends Fragment {
         mRecordCancelTextView.setEnabled(false);
 
 
-        mRecordTimestampButton.setOnClickListener(v -> mRecorder.addReference(0, 0, null));
+        mRecordTimestampButton.setOnClickListener(v -> {
+            mRecorder.addReference(0, 0, null);
+            v.getContext().getSystemService(Vibrator.class)
+                    .vibrate(VibrationEffect.createOneShot(60, VibrationEffect.DEFAULT_AMPLITUDE));
+        });
 
         return rootView;
     }
