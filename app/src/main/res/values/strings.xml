@@ -137,6 +137,11 @@
 
 	<string name="record_data_saved"><![CDATA[<b>%1$s</b> saved in logs]]></string>
 	<string name="record_data_saved_see">SEE</string>
+	<string name="record_interrupted_title">Interrupted recording</string>
+	<string name="record_interrupted_message">A recording started on %1$s was interrupted before it was saved. Keep what was recorded?</string>
+	<string name="record_interrupted_save">Save</string>
+	<string name="record_interrupted_discard">Discard</string>
+	<string name="record_interrupted_name">interrupted %1$s</string>
 
 	<string name="description_file_begin">Sensors logs\nDate: %1$s\nDevice: %2$s\nSensors Recorded: %3$d\n\n</string>
 	<string name="description_file_line">== %1$s ==\nFor more information: %2$s\n%3$s\n\n</string>
