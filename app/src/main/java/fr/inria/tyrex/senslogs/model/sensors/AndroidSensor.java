@@ -144,10 +144,6 @@ public class AndroidSensor extends Sensor implements FieldsWritableObject {
         return true;
     }
 
-    @Override
-    public boolean checkPermission(Context context) {
-        return true;
-    }
 
     @Override
     public void start(Context context, Sensor.Settings settings, Log.RecordTimes recordTimes) {

@@ -2,7 +2,6 @@ package fr.inria.tyrex.senslogs.model.sensors;
 
 import android.Manifest;
 import android.content.Context;
-import android.content.pm.PackageManager;
 import android.content.res.Resources;
 import android.location.LocationManager;
 
@@ -53,8 +52,8 @@ public class LocationGpsSensor extends LocationSensor {
     }
 
     @Override
-    public boolean checkPermission(Context context) {
-        return context.checkSelfPermission(Manifest.permission.ACCESS_FINE_LOCATION) == PackageManager.PERMISSION_GRANTED;
+    public String[] getRequiredPermissions() {
+        return new String[]{Manifest.permission.ACCESS_FINE_LOCATION};
     }
 
     @Override

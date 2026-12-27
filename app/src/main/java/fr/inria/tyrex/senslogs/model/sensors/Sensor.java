@@ -1,6 +1,7 @@
 package fr.inria.tyrex.senslogs.model.sensors;
 
 import android.content.Context;
+import android.content.pm.PackageManager;
 
 import com.google.gson.JsonDeserializationContext;
 import com.google.gson.JsonDeserializer;
@@ -55,7 +56,18 @@ public abstract class Sensor implements Serializable, WritableObject {
 
     public abstract boolean exists(Context context);
 
-    public abstract boolean checkPermission(Context context);
+    public String[] getRequiredPermissions() {
+        return new String[0];
+    }
+
+    public final boolean checkPermission(Context context) {
+        for (String permission : getRequiredPermissions()) {
+            if (context.checkSelfPermission(permission) != PackageManager.PERMISSION_GRANTED) {
+                return false;
+            }
+        }
+        return true;
+    }
 
     public boolean mustRunOnUiThread() {
         return false;

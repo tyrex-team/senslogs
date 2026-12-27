@@ -4,9 +4,11 @@ import android.Manifest;
 import android.app.Activity;
 import android.content.Intent;
 import android.content.pm.PackageManager;
+import android.os.Build;
 import android.os.Bundle;
 
-import androidx.annotation.NonNull;
+import androidx.activity.result.ActivityResultLauncher;
+import androidx.activity.result.contract.ActivityResultContracts;
 
 import com.google.android.material.snackbar.Snackbar;
 
@@ -14,7 +16,6 @@ import androidx.core.app.ActivityOptionsCompat;
 import androidx.fragment.app.DialogFragment;
 import androidx.fragment.app.Fragment;
 import androidx.fragment.app.FragmentManager;
-import androidx.core.content.ContextCompat;
 import androidx.core.util.Pair;
 
 import android.text.Html;
@@ -60,8 +61,6 @@ public class MainFragment extends Fragment {
     private final static int REQUEST_CODE_RECORDER = 1;
     private final static int REQUEST_CODE_LOGS = 2;
 
-    private static final int MY_PERMISSIONS_REQUEST = 3;
-
     private SensorsManager mSensorsManager;
     private PreferencesManager mPreferencesManager;
     private Recorder mRecorder;
@@ -70,7 +69,18 @@ public class MainFragment extends Fragment {
     private View mRootView;
     private MenuItem mActionLogMenuItem;
 
-    private CompoundButton mCheckboxAskingForPermission;
+    private SensorListAdapter mListAdapter;
+
+    private final ActivityResultLauncher<String[]> mSensorPermissionsLauncher =
+            registerForActivityResult(new ActivityResultContracts.RequestMultiplePermissions(),
+                    results -> onSensorPermissionsResult());
+
+    private final ActivityResultLauncher<String> mNotificationPermissionLauncher =
+            registerForActivityResult(new ActivityResultContracts.RequestPermission(),
+                    granted -> mStartRecordingOnResume = true);
+
+    // A scene transition started before resume never ends and leaves RecordActivity invisible.
+    private boolean mStartRecordingOnResume = false;
 
     @Override
     public void onCreate(Bundle savedInstanceState) {
@@ -101,6 +111,10 @@ public class MainFragment extends Fragment {
     public void onResume() {
         super.onResume();
         updateStartButton();
+        if (mStartRecordingOnResume) {
+            mStartRecordingOnResume = false;
+            startRecording();
+        }
     }
 
     private void updateStartButton() {
@@ -167,6 +181,7 @@ public class MainFragment extends Fragment {
 
         final SensorListAdapter listAdapter = new SensorListAdapter(getActivity(), mGroupList,
                 mPreferencesManager, mSensorsManager);
+        mListAdapter = listAdapter;
         final ExpandableListView listViewSensors = mRootView.findViewById(R.id.sensors_list);
         listViewSensors.setAdapter(listAdapter);
 
@@ -207,18 +222,35 @@ public class MainFragment extends Fragment {
     public void onCheckboxClick(Sensor sensor, boolean isChecked, CompoundButton view) {
         mPreferencesManager.setChecked(sensor, isChecked);
 
-        mCheckboxAskingForPermission = null;
-        if (isChecked && !verifyPermissions(sensor)) {
+        if (isChecked && !sensor.checkPermission(getContext())) {
             view.setChecked(false);
-            mCheckboxAskingForPermission = view;
+            mSensorPermissionsLauncher.launch(sensor.getRequiredPermissions());
         }
+        updateStartButton();
+    }
+
+    private void onSensorPermissionsResult() {
+        for (Sensor sensor : mPreferencesManager.getSelectedSensors().keySet()) {
+            if (!sensor.checkPermission(getContext())) {
+                mPreferencesManager.setChecked(sensor, false);
+            }
+        }
+        mListAdapter.notifyDataSetChanged();
         updateStartButton();
     }
 
 
     private void onPlayClick() {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU &&
+                getContext().checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS)
+                        != PackageManager.PERMISSION_GRANTED) {
+            mNotificationPermissionLauncher.launch(Manifest.permission.POST_NOTIFICATIONS);
+        } else {
+            startRecording();
+        }
+    }
 
-
+    private void startRecording() {
         try {
             mRecorder.play();
         } catch (IOException e) {
@@ -242,57 +274,6 @@ public class MainFragment extends Fragment {
     }
 
 
-    private boolean verifyPermissions(Sensor sensor) {
-
-        String[] permissions = null;
-        switch (sensor.getType()) {
-            case Sensor.TYPE_WIFI:
-            case Sensor.TYPE_LOCATION_CELL_WIFI:
-                if (ContextCompat.checkSelfPermission(getContext(),
-                        Manifest.permission.ACCESS_COARSE_LOCATION) != PackageManager.PERMISSION_GRANTED) {
-                    permissions = new String[]{Manifest.permission.ACCESS_COARSE_LOCATION};
-                }
-                break;
-            case Sensor.TYPE_LOCATION_GPS:
-            case Sensor.TYPE_LOCATION_PASSIVE:
-            case Sensor.TYPE_NMEA:
-                if (ContextCompat.checkSelfPermission(getContext(),
-                        Manifest.permission.ACCESS_FINE_LOCATION) != PackageManager.PERMISSION_GRANTED) {
-                    permissions = new String[]{Manifest.permission.ACCESS_FINE_LOCATION};
-                }
-                break;
-            case Sensor.TYPE_BLUETOOTH:
-                if (ContextCompat.checkSelfPermission(getContext(), Manifest.permission.BLUETOOTH)
-                        != PackageManager.PERMISSION_GRANTED) {
-                    permissions = new String[]{Manifest.permission.BLUETOOTH};
-                }
-                break;
-            case Sensor.TYPE_NFC:
-                if (ContextCompat.checkSelfPermission(getContext(),
-                        Manifest.permission.NFC) != PackageManager.PERMISSION_GRANTED) {
-                    permissions = new String[]{Manifest.permission.NFC};
-                }
-                break;
-            case Sensor.TYPE_CAMERA:
-                if (ContextCompat.checkSelfPermission(getContext(),
-                        Manifest.permission.CAMERA) != PackageManager.PERMISSION_GRANTED ||
-                        ContextCompat.checkSelfPermission(getContext(),
-                                Manifest.permission.RECORD_AUDIO) != PackageManager.PERMISSION_GRANTED) {
-                    permissions = new String[]{Manifest.permission.CAMERA,
-                            Manifest.permission.RECORD_AUDIO};
-                }
-                break;
-        }
-
-        if (permissions == null) {
-            return true;
-        }
-
-        requestPermissions(permissions, MY_PERMISSIONS_REQUEST);
-
-        return false;
-
-    }
 
     private void startLogsActivity(Log log) {
 
@@ -348,15 +329,5 @@ public class MainFragment extends Fragment {
         }
     }
 
-
-    @Override
-    public void onRequestPermissionsResult(int requestCode,
-                                           @NonNull String permissions[],
-                                           @NonNull int[] grantResults) {
-        if (requestCode == MY_PERMISSIONS_REQUEST && grantResults.length > 0) {
-            mCheckboxAskingForPermission.setChecked(grantResults[0] == PackageManager.PERMISSION_GRANTED);
-        }
-        updateStartButton();
-    }
 
 }
