@@ -288,12 +288,15 @@
 	<string-array name="fields_bluetooth">
 		<item>elapsed-time-system</item>
 		<item>elapsed-time-sensor</item>
-		<item>BSSID</item>
+		<item>address</item>
 		<item>rssi</item>
+		<item>tx-power</item>
 		<item>data</item>
 	</string-array>
 	<string name="description_bluetooth">
-		RSSI is in dBm.
+		Bluetooth Low Energy advertisements. RSSI and Tx power are in dBm; Tx power is 127 when the
+		advertiser does not send it. Data is the raw advertisement in hexadecimal. Android pauses
+		scans without filter while the screen is off.
 	</string>
 
 	<string-array name="fields_nmea">

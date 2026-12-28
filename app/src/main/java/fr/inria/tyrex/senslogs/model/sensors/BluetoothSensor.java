@@ -1,21 +1,34 @@
 package fr.inria.tyrex.senslogs.model.sensors;
 
 import android.Manifest;
+import android.annotation.SuppressLint;
+import android.bluetooth.BluetoothAdapter;
+import android.bluetooth.BluetoothManager;
+import android.bluetooth.le.BluetoothLeScanner;
+import android.bluetooth.le.ScanCallback;
+import android.bluetooth.le.ScanRecord;
+import android.bluetooth.le.ScanResult;
+import android.bluetooth.le.ScanSettings;
 import android.content.Context;
+import android.content.pm.PackageManager;
 import android.content.res.Resources;
+import android.os.Build;
 
+import fr.inria.tyrex.senslogs.Application;
 import fr.inria.tyrex.senslogs.R;
 import fr.inria.tyrex.senslogs.model.FieldsWritableObject;
 import fr.inria.tyrex.senslogs.model.log.Log;
 
 /**
- * Bluetooth Sensor
- * // TODO Not working, should be implemented
- * http://developer.android.com/guide/topics/connectivity/bluetooth-le.html
+ * Bluetooth Low Energy advertisements
+ * https://developer.android.com/reference/android/bluetooth/le/ScanResult
  */
 public class BluetoothSensor extends Sensor implements FieldsWritableObject {
 
     transient private static BluetoothSensor instance;
+    transient private double mStartTime;
+    transient private double mStartTimeMinusBoot;
+    transient private BluetoothLeScanner mScanner;
 
     public static BluetoothSensor getInstance() {
         if (instance == null) {
@@ -61,35 +74,53 @@ public class BluetoothSensor extends Sensor implements FieldsWritableObject {
 
     @Override
     public boolean exists(Context context) {
-        return false;
-//        return BluetoothAdapter.getDefaultAdapter() != null;
+        return context.getPackageManager().hasSystemFeature(PackageManager.FEATURE_BLUETOOTH_LE);
     }
 
     @Override
     public String[] getRequiredPermissions(Sensor.Settings settings) {
-        return new String[]{Manifest.permission.BLUETOOTH};
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+            return new String[]{Manifest.permission.BLUETOOTH_SCAN};
+        }
+        return new String[]{Manifest.permission.ACCESS_FINE_LOCATION};
     }
 
+    @SuppressLint("MissingPermission")
     @Override
     public void start(Context context, Settings settings, Log.RecordTimes recordTimes) {
-        //TODO
-//        BluetoothManager bluetoothManager = (BluetoothManager)
-//                context.getSystemService(Context.BLUETOOTH_SERVICE);
 
-//        BluetoothLeScanner scanner = bluetoothManager.getAdapter().getBluetoothLeScanner();
+        if (!checkPermission(context)) {
+            return;
+        }
 
-//        scanner.startScan(mScanCallback);
+        BluetoothAdapter adapter = context.getSystemService(BluetoothManager.class).getAdapter();
+        mScanner = adapter.getBluetoothLeScanner();
+        if (mScanner == null) {
+            android.util.Log.w(Application.LOG_TAG, "Bluetooth is off, nothing to scan");
+            return;
+        }
+
+        mStartTime = recordTimes.startTime;
+        mStartTimeMinusBoot = recordTimes.startTime - recordTimes.bootTime;
+
+        ScanSettings.Builder scanSettings = new ScanSettings.Builder()
+                .setScanMode(ScanSettings.SCAN_MODE_LOW_LATENCY);
+        if (adapter.isLeExtendedAdvertisingSupported()) {
+            scanSettings.setLegacy(false);
+        }
+        mScanner.startScan(null, scanSettings.build(), mScanCallback);
     }
 
+    @SuppressLint("MissingPermission")
     @Override
     public void stop(Context context) {
-        //TODO
-//        BluetoothManager bluetoothManager = (BluetoothManager)
-//                context.getSystemService(Context.BLUETOOTH_SERVICE);
 
-//        BluetoothLeScanner scanner = bluetoothManager.getAdapter().getBluetoothLeScanner();
+        if (mScanner == null || !checkPermission(context)) {
+            return;
+        }
 
-//        scanner.stopScan(mScanCallback);
+        mScanner.stopScan(mScanCallback);
+        mScanner = null;
     }
 
     @Override
@@ -97,30 +128,33 @@ public class BluetoothSensor extends Sensor implements FieldsWritableObject {
         return false;
     }
 
-//    transient private ScanCallback mScanCallback = new ScanCallback() {
-//        @Override
-//        public void onScanResult(int callbackType, final ScanResult result) {
-//            long nanoTime = System.nanoTime();
-//            super.onScanResult(callbackType, result);
-//
-//            if (mListener == null) {
-//                return;
-//            }
-//
-//            mListener.onNewValues(nanoTime, new Object[]{ result.getDevice().getAddress(),
-//                    result.getRssi(), result.getScanRecord().getBytes()});
-//        }
-//
-//        @Override
-//        public void onBatchScanResults(List<ScanResult> results) {
-//            super.onBatchScanResults(results);
-//        }
-//
-//        @Override
-//        public void onScanFailed(int errorCode) {
-//            super.onScanFailed(errorCode);
-//        }
-//    };
+    transient private final ScanCallback mScanCallback = new ScanCallback() {
+        @Override
+        public void onScanResult(int callbackType, ScanResult result) {
+            double systemTimestamp = System.currentTimeMillis() / 1e3d - mStartTime;
 
+            if (mListener == null) {
+                return;
+            }
 
+            ScanRecord record = result.getScanRecord();
+            mListener.onNewValues(systemTimestamp,
+                    result.getTimestampNanos() / 1e9d - mStartTimeMinusBoot,
+                    new Object[]{result.getDevice().getAddress(), result.getRssi(),
+                            result.getTxPower(), record == null ? "-" : toHex(record.getBytes())});
+        }
+
+        @Override
+        public void onScanFailed(int errorCode) {
+            android.util.Log.e(Application.LOG_TAG, "Bluetooth scan failed: " + errorCode);
+        }
+    };
+
+    private static String toHex(byte[] bytes) {
+        StringBuilder hex = new StringBuilder(bytes.length * 2);
+        for (byte b : bytes) {
+            hex.append(Character.forDigit((b >> 4) & 0xf, 16)).append(Character.forDigit(b & 0xf, 16));
+        }
+        return hex.toString();
+    }
 }
