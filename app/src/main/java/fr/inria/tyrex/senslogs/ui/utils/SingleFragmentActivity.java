@@ -2,10 +2,12 @@ package fr.inria.tyrex.senslogs.ui.utils;
 
 
 import android.os.Bundle;
+import android.view.View;
 
 import androidx.fragment.app.Fragment;
 import androidx.fragment.app.FragmentManager;
 import androidx.appcompat.app.AppCompatActivity;
+import androidx.appcompat.widget.Toolbar;
 import androidx.core.graphics.Insets;
 import androidx.core.view.ViewCompat;
 import androidx.core.view.WindowInsetsCompat;
@@ -23,11 +25,14 @@ public abstract class SingleFragmentActivity extends AppCompatActivity {
     public void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_fragment);
-        // Edge-to-edge lays content under the window action bar, whose height is part of the top inset.
-        ViewCompat.setOnApplyWindowInsetsListener(findViewById(R.id.fragmentContainer), (view, insets) -> {
+        Toolbar toolbar = findViewById(R.id.toolbar);
+        setSupportActionBar(toolbar);
+        View container = findViewById(R.id.fragmentContainer);
+        ViewCompat.setOnApplyWindowInsetsListener(toolbar, (view, insets) -> {
             Insets bars = insets.getInsets(WindowInsetsCompat.Type.systemBars()
                     | WindowInsetsCompat.Type.displayCutout());
-            view.setPadding(bars.left, bars.top, bars.right, bars.bottom);
+            toolbar.setPadding(bars.left, bars.top, bars.right, 0);
+            container.setPadding(bars.left, 0, bars.right, bars.bottom);
             return insets;
         });
         FragmentManager manager = getSupportFragmentManager();

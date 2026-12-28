@@ -11,9 +11,7 @@ import android.os.Vibrator;
 
 import androidx.fragment.app.Fragment;
 import androidx.fragment.app.FragmentManager;
-import androidx.appcompat.app.ActionBar;
 import androidx.appcompat.app.AlertDialog;
-import androidx.appcompat.app.AppCompatActivity;
 
 import android.view.LayoutInflater;
 import android.view.MenuItem;
@@ -125,11 +123,6 @@ public class RecordFragment extends Fragment {
             if (mRecorder.isRecording(NfcSensor.getInstance()) && getActivity() != null) {
                 NfcSensor.setupForegroundDispatch(getActivity());
             }
-        }
-
-        ActionBar actionBar = ((AppCompatActivity) getActivity()).getSupportActionBar();
-        if (actionBar != null) {
-            actionBar.setDisplayHomeAsUpEnabled(true);
         }
 
     }
