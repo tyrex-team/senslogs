@@ -299,6 +299,63 @@
 		scans without filter while the screen is off.
 	</string>
 
+	<string-array name="fields_gnss_measurements">
+		<item>elapsed-time-system</item>
+		<item>elapsed-time-sensor</item>
+		<item>TimeNanos</item>
+		<item>LeapSecond</item>
+		<item>TimeUncertaintyNanos</item>
+		<item>FullBiasNanos</item>
+		<item>BiasNanos</item>
+		<item>BiasUncertaintyNanos</item>
+		<item>DriftNanosPerSecond</item>
+		<item>DriftUncertaintyNanosPerSecond</item>
+		<item>HardwareClockDiscontinuityCount</item>
+		<item>Svid</item>
+		<item>TimeOffsetNanos</item>
+		<item>State</item>
+		<item>ReceivedSvTimeNanos</item>
+		<item>ReceivedSvTimeUncertaintyNanos</item>
+		<item>Cn0DbHz</item>
+		<item>PseudorangeRateMetersPerSecond</item>
+		<item>PseudorangeRateUncertaintyMetersPerSecond</item>
+		<item>AccumulatedDeltaRangeState</item>
+		<item>AccumulatedDeltaRangeMeters</item>
+		<item>AccumulatedDeltaRangeUncertaintyMeters</item>
+		<item>CarrierFrequencyHz</item>
+		<item>MultipathIndicator</item>
+		<item>SnrInDb</item>
+		<item>ConstellationType</item>
+		<item>AgcDb</item>
+		<item>BasebandCn0DbHz</item>
+		<item>FullInterSignalBiasNanos</item>
+		<item>FullInterSignalBiasUncertaintyNanos</item>
+		<item>SatelliteInterSignalBiasNanos</item>
+		<item>SatelliteInterSignalBiasUncertaintyNanos</item>
+		<item>CodeType</item>
+	</string-array>
+	<string name="description_gnss_measurements">
+		One line per satellite signal and epoch. Columns follow the names and order of Google GnssLogger
+		"Raw" records, without utcTimeMillis and the deprecated carrier fields. Unavailable values are NaN.
+		Full tracking is requested on Android 12+; below, enable "Force full GNSS measurements" in the
+		developer options to avoid duty cycling.
+	</string>
+
+	<string-array name="fields_gnss_navigation">
+		<item>elapsed-time-system</item>
+		<item>elapsed-time-sensor</item>
+		<item>Svid</item>
+		<item>Type</item>
+		<item>Status</item>
+		<item>MessageId</item>
+		<item>SubmessageId</item>
+		<item>Data</item>
+	</string-array>
+	<string name="description_gnss_navigation">
+		Navigation messages as broadcast by the satellites, following Google GnssLogger "Nav" records. Data
+		is in hexadecimal. elapsed-time-sensor equals elapsed-time-system: the message has no timestamp.
+	</string>
+
 	<string-array name="fields_nmea">
 		<item>elapsed-time-system</item>
 		<item>elapsed-time-sensor</item>

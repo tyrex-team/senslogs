@@ -149,12 +149,4 @@ public class BluetoothSensor extends Sensor implements FieldsWritableObject {
             android.util.Log.e(Application.LOG_TAG, "Bluetooth scan failed: " + errorCode);
         }
     };
-
-    private static String toHex(byte[] bytes) {
-        StringBuilder hex = new StringBuilder(bytes.length * 2);
-        for (byte b : bytes) {
-            hex.append(Character.forDigit((b >> 4) & 0xf, 16)).append(Character.forDigit(b & 0xf, 16));
-        }
-        return hex.toString();
-    }
 }

@@ -35,6 +35,8 @@ public abstract class Sensor implements Serializable, WritableObject {
     public final static int TYPE_BLUETOOTH = 0x305;
     public final static int TYPE_NFC = 0x306;
     public final static int TYPE_CAMERA = 0x307;
+    public final static int TYPE_GNSS_MEASUREMENTS = 0x308;
+    public final static int TYPE_GNSS_NAVIGATION = 0x309;
 
 
     protected Category mCategory;
@@ -98,6 +100,14 @@ public abstract class Sensor implements Serializable, WritableObject {
     @Override
     public String getFileExtension() {
         return "txt";
+    }
+
+    protected static String toHex(byte[] bytes) {
+        StringBuilder hex = new StringBuilder(bytes.length * 2);
+        for (byte b : bytes) {
+            hex.append(Character.forDigit((b >> 4) & 0xf, 16)).append(Character.forDigit(b & 0xf, 16));
+        }
+        return hex.toString();
     }
 
     public List<Log.IniRecord> getExtraIniRecords(Context context) {

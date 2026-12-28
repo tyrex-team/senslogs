@@ -28,6 +28,8 @@
 	<string name="file_name_location_wifi_and_cells">location-wifi-cells</string>
 	<string name="file_name_bluetooth">bluetooth</string>
 	<string name="file_name_nmea">nmea</string>
+	<string name="file_name_gnss_measurements">gnss-measurements</string>
+	<string name="file_name_gnss_navigation">gnss-navigation</string>
 	<string name="file_name_nfc">nfc</string>
 	<string name="file_name_camera">video</string>
 	<string name="file_name_reference_timestamps">references</string>
