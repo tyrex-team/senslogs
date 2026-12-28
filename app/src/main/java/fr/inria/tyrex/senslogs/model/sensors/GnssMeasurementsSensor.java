@@ -177,9 +177,9 @@ public class GnssMeasurementsSensor extends Sensor implements FieldsWritableObje
         boolean r = Build.VERSION.SDK_INT >= Build.VERSION_CODES.R;
         return new Object[]{
                 clock.getTimeNanos(),
-                clock.hasLeapSecond() ? clock.getLeapSecond() : Double.NaN,
+                clock.hasLeapSecond() ? (Object) clock.getLeapSecond() : Double.NaN,
                 clock.hasTimeUncertaintyNanos() ? clock.getTimeUncertaintyNanos() : Double.NaN,
-                clock.hasFullBiasNanos() ? clock.getFullBiasNanos() : Double.NaN,
+                clock.hasFullBiasNanos() ? (Object) clock.getFullBiasNanos() : Double.NaN,
                 clock.hasBiasNanos() ? clock.getBiasNanos() : Double.NaN,
                 clock.hasBiasUncertaintyNanos() ? clock.getBiasUncertaintyNanos() : Double.NaN,
                 clock.hasDriftNanosPerSecond() ? clock.getDriftNanosPerSecond() : Double.NaN,
