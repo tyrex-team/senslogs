@@ -8,6 +8,7 @@
 	<string name="webpage_nmea">http://developer.android.com/reference/android/location/GpsStatus.NmeaListener.html</string>
 	<string name="webpage_gnss_measurements">https://developer.android.com/reference/android/location/GnssMeasurement</string>
 	<string name="webpage_gnss_navigation">https://developer.android.com/reference/android/location/GnssNavigationMessage</string>
+	<string name="webpage_wifi_rtt">https://developer.android.com/reference/android/net/wifi/rtt/RangingResult</string>
 	<string name="webpage_nfc">http://developer.android.com/guide/topics/connectivity/nfc/nfc.html</string>
 	<string name="webpage_camera">https://developer.android.com/guide/topics/media/camera</string>
 	<string name="webpage_position_references">http://TODO</string>

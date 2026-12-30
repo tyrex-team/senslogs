@@ -2,6 +2,7 @@ package fr.inria.tyrex.senslogs.control;
 
 import android.content.Context;
 import android.hardware.SensorManager;
+import android.os.Build;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -17,6 +18,7 @@ import fr.inria.tyrex.senslogs.model.sensors.LocationPassiveSensor;
 import fr.inria.tyrex.senslogs.model.sensors.LocationWifiAndCellsSensor;
 import fr.inria.tyrex.senslogs.model.sensors.NfcSensor;
 import fr.inria.tyrex.senslogs.model.sensors.NmeaSensor;
+import fr.inria.tyrex.senslogs.model.sensors.WifiRttSensor;
 import fr.inria.tyrex.senslogs.model.sensors.WifiSensor;
 
 /**
@@ -75,6 +77,9 @@ public class SensorsManager {
         }
         if (WifiSensor.getInstance().exists(context)) {
             mAvailableSensorsList.add(WifiSensor.getInstance());
+        }
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P && WifiRttSensor.getInstance().exists(context)) {
+            mAvailableSensorsList.add(WifiRttSensor.getInstance());
         }
         if (NmeaSensor.getInstance().exists(context)) {
             mAvailableSensorsList.add(NmeaSensor.getInstance());
