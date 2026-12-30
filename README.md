@@ -62,3 +62,13 @@ This application have been used within:
 - A Comparative Analysis of Attitude Estimation for Pedestrian Navigation with Smartphones, IPIN'15 - [Paper](https://hal.inria.fr/hal-01194811) - [Website](http://tyrex.inria.fr/mobile/benchmarks-attitude/ipin15/index.html)
 - On Attitude Estimation with Smartphones, PerCom'17 - [Paper](https://hal.inria.fr/hal-01376745) - [Website](http://tyrex.inria.fr/mobile/benchmarks-attitude/)
 - Attitude Estimation for Indoor Navigation and Augmented Reality with Smartphones, PMCJ'18 - [Paper](https://hal.inria.fr/hal-01650142) - [Website](http://tyrex.inria.fr/mobile/benchmarks-attitude/)
+
+# Release
+
+The release build is signed with `senslogs_release.jks` at the repository root (git-ignored), alias `senslogs`,
+passwords in `KEYSTORE_PASSWORD` and, when the key has its own, `KEY_PASSWORD`; without them the release build is
+left unsigned. `scripts/check-apk-signature.sh` fails unless an APK carries the key that signed v2.3.
+
+To publish: tag the version, then run the **Release APK** workflow with that tag. It builds and checks the signed APK
+and attaches it to a draft GitHub release. The workflow reads the `KEYSTORE_BASE64`, `KEYSTORE_PASSWORD` and
+`KEY_PASSWORD` repository secrets.
