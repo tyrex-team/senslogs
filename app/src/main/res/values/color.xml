@@ -5,14 +5,10 @@
 	<color name="accent">#00B0FF</color>
 	<color name="log_selected">#4000B0FF</color>
 
-	<color name="toolbar_text">#FFFFFF</color>
 	<color name="background">#FFFFFF</color>
 	<color name="background_player">#E8EAF6</color>
 
 	<color name="list_category_background">#EEEEEE</color>
 	<color name="border_player">#40C4FF</color>
-
-	<color name="recorder">#FF0000</color>
-	<color name="recorder_pressed">#DD0000</color>
 
 </resources>

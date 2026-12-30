@@ -1,6 +1,5 @@
 package fr.inria.tyrex.senslogs.ui;
 
-import android.Manifest;
 import android.app.ProgressDialog;
 import android.content.ClipData;
 import android.content.Intent;
@@ -19,7 +18,6 @@ import android.widget.TextView;
 
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.appcompat.view.ActionMode;
-import androidx.core.content.ContextCompat;
 import androidx.core.content.FileProvider;
 import androidx.fragment.app.Fragment;
 import androidx.recyclerview.widget.LinearLayoutManager;
@@ -259,10 +257,6 @@ public class LogsFragment extends Fragment {
         super.onActivityResult(requestCode, resultCode, data);
 
         if (requestCode == REQUEST_CODE_SHARE && mSharedTmpFile != null) {
-            // Following code works only if the file finished to be sent like gmail.
-//            if(!mSharedTmpFile.delete()) {
-//                android.util.Log.e(Application.LOG_TAG, "Cannot delete log file");
-//            }
             mSharedTmpFile = null;
         }
     }

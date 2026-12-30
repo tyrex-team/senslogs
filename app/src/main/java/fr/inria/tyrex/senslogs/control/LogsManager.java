@@ -1,14 +1,12 @@
 package fr.inria.tyrex.senslogs.control;
 
 import android.content.Context;
-import android.os.Environment;
 
 import java.io.File;
 import java.util.Iterator;
 import java.util.List;
 
 import fr.inria.tyrex.senslogs.Application;
-import fr.inria.tyrex.senslogs.R;
 import fr.inria.tyrex.senslogs.model.log.Log;
 import fr.inria.tyrex.senslogs.model.preferences.LogsDataSource;
 

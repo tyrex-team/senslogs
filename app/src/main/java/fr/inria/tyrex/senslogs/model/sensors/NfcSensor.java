@@ -86,12 +86,10 @@ public class NfcSensor extends Sensor implements FieldsWritableObject {
     @Override
     public void start(Context context, Settings settings, Log.RecordTimes recordTimes) {
         mStartTime = recordTimes.startTime;
-        // TODO
     }
 
     @Override
     public void stop(Context context) {
-        // TODO
     }
 
 
@@ -180,9 +178,6 @@ public class NfcSensor extends Sensor implements FieldsWritableObject {
 
         // Get the Language Code
         int languageCodeLength = payload[0] & 0063;
-
-        // String languageCode = new String(payload, 1, languageCodeLength, "US-ASCII");
-        // e.g. "en"
 
         // Get the Text
         String text = new String(payload, languageCodeLength + 1,

@@ -69,10 +69,6 @@ public class SettingsSensorDialog extends DialogFragment {
             v = View.inflate(getActivity(), R.layout.dialog_sensor_settings, null);
 
             Spinner spinner = (Spinner) v.findViewById(R.id.settings_sensor_delay);
-//            ArrayAdapter<String> adapter = new ArrayAdapter<>(getActivity(),
-//                    android.R.layout.simple_spinner_dropdown_item,
-//                    getResources().getStringArray(R.array.sensor_settings_delay));
-//            spinner.setAdapter(adapter);
 
             AndroidSensor.Settings mobileSensorSettings = (AndroidSensor.Settings) settings;
 

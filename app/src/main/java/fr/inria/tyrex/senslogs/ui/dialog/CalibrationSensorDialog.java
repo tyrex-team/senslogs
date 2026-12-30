@@ -133,7 +133,6 @@ public class CalibrationSensorDialog extends DialogFragment {
             return;
         }
 
-//        dialog.setCanceledOnTouchOutside(false);
         dialog.setCancelable(false);
 
         final Button saveButton = dialog.getButton(AlertDialog.BUTTON_POSITIVE);
