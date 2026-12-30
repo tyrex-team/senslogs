@@ -21,6 +21,7 @@ This Android application records values from several smartphone sensors:
   - Significant Motion
   - Step Counter
   - Step Detector
+  - Heading
   <br />
 - **Environment**
   - Ambient Temperature
@@ -29,9 +30,13 @@ This Android application records values from several smartphone sensors:
   - Relative Humidity
   <br />
 - **Radio**
+  - Bluetooth Low Energy signals
+  - GNSS raw measurements
+  - GNSS navigation messages
   - NFC
   - NMEA data
   - Wifi signals
+  - Wifi RTT (round-trip time ranging)
   <br />
 - **Radio Computed**
   - GPS Location
@@ -39,7 +44,7 @@ This Android application records values from several smartphone sensors:
   - Passive Location
   <br />
 - **Other**
-  - Rear Camera
+  - Camera: one or several cameras and lenses at once, with a timestamp for every frame
   - Heart Rate
   - Proximity
   
@@ -47,6 +52,8 @@ and others available...
 
 Most of data is stored in files using space separated values.  
 This application has been designed for post-processing projects.
+
+It requires Android 8.0 or newer. The APK is attached to each [release](https://github.com/tyrex-team/senslogs/releases).
 
 # Academic
 
