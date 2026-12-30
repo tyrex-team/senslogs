@@ -11,6 +11,7 @@
 	<string name="webpage_wifi_rtt">https://developer.android.com/reference/android/net/wifi/rtt/RangingResult</string>
 	<string name="webpage_nfc">http://developer.android.com/guide/topics/connectivity/nfc/nfc.html</string>
 	<string name="webpage_camera">https://developer.android.com/guide/topics/media/camera</string>
+	<string name="webpage_camera_frames">https://developer.android.com/reference/android/hardware/camera2/CaptureResult#SENSOR_TIMESTAMP</string>
 	<string name="webpage_position_references">http://TODO</string>
 
 </resources>

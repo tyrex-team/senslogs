@@ -407,6 +407,24 @@
 		Ndef records with a TNF Well Known
 	</string>
 
+	<string-array name="fields_camera_frames">
+		<item>elapsed-time-system</item>
+		<item>elapsed-time-sensor</item>
+		<item>video</item>
+		<item>frame-number</item>
+		<item>timestamp</item>
+		<item>exposure-time</item>
+		<item>rolling-shutter-skew</item>
+	</string-array>
+	<string name="description_camera_frames">
+		One line per frame sent to the video named in the video column. elapsed-time-sensor is the
+		start of exposure of the first row of the frame. timestamp is the raw camera timestamp,
+		exposure-time and rolling-shutter-skew are in nanoseconds. When the camera timestamp source
+		(Camera section of record.properties) is UNKNOWN, elapsed-time-sensor assumes the camera
+		clock is System.nanoTime. The encoder usually skips the first frame and the last few:
+		align video frames with lines through the intervals between their timestamps.
+	</string>
+
 	<string name="description_camera">
 		Video stream from the rear camera.
 	</string>
