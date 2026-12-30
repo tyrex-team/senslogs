@@ -101,7 +101,7 @@ public class RecordFragment extends Fragment {
         showRecordingState(mRecorder.isRecording());
 
         mRecordTimestampButton.setOnClickListener(v -> {
-            mRecorder.addReference(0, 0, null);
+            mRecorder.addReference();
             v.getContext().getSystemService(Vibrator.class)
                     .vibrate(VibrationEffect.createOneShot(60, VibrationEffect.DEFAULT_AMPLITUDE));
         });

@@ -24,7 +24,6 @@ import java.util.concurrent.Executors;
 import fr.inria.tyrex.senslogs.Application;
 import fr.inria.tyrex.senslogs.R;
 import fr.inria.tyrex.senslogs.model.FieldsWritableObject;
-import fr.inria.tyrex.senslogs.model.PositionReference;
 import fr.inria.tyrex.senslogs.model.WritableObject;
 import fr.inria.tyrex.senslogs.model.log.Log;
 import fr.inria.tyrex.senslogs.model.sensors.CameraRecorder;
@@ -265,13 +264,13 @@ public class RecorderWriter {
     }
 
 
-    public void writeReferences(LinkedList<PositionReference> references) throws FileNotFoundException {
+    public void writeReferences(LinkedList<Double> references) throws FileNotFoundException {
         if (references.isEmpty()) return;
 
         FieldsWritableObject prWritableObject = PositionsReferenceManager.getFieldsWritableObject();
         createFile(prWritableObject);
-        for (PositionReference reference : references) {
-            write(prWritableObject, reference.elapsedTime, null, reference.toObject());
+        for (double elapsedTime : references) {
+            write(prWritableObject, elapsedTime, null, new Object[0]);
         }
 
     }
