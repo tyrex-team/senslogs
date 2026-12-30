@@ -20,7 +20,6 @@ import java.util.Map;
 
 import fr.inria.tyrex.senslogs.R;
 import fr.inria.tyrex.senslogs.model.FieldsWritableObject;
-import fr.inria.tyrex.senslogs.model.PositionReference;
 import fr.inria.tyrex.senslogs.model.log.CalibrationLog;
 import fr.inria.tyrex.senslogs.model.log.Log;
 import fr.inria.tyrex.senslogs.model.sensors.CameraRecorder;
@@ -40,7 +39,7 @@ public class Recorder {
     private Log mLog;
 
     private Map<Sensor, Sensor.Settings> mSensorsAndSettings;
-    private LinkedList<PositionReference> mReferences;
+    private LinkedList<Double> mReferences;
 
 
     private boolean isRecording = false;
@@ -276,13 +275,8 @@ public class Recorder {
     }
 
 
-    public void addReference(double latitude, double longitude, Float level) {
-        double elapsedTime = System.currentTimeMillis() / 1e3d - mLog.getRecordTimes().startTime;
-        mReferences.add(new PositionReference(elapsedTime, latitude, longitude, level));
-    }
-
-    public void removeLastReference() {
-        mReferences.pollLast();
+    public void addReference() {
+        mReferences.add(System.currentTimeMillis() / 1e3d - mLog.getRecordTimes().startTime);
     }
 
 
