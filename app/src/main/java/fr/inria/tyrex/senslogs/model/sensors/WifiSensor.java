@@ -1,6 +1,7 @@
 package fr.inria.tyrex.senslogs.model.sensors;
 
 import android.Manifest;
+import android.annotation.SuppressLint;
 import android.content.BroadcastReceiver;
 import android.content.Context;
 import android.content.Intent;
@@ -134,6 +135,7 @@ public class WifiSensor extends Sensor implements FieldsWritableObject {
 
     private class WifiScanReceiver extends BroadcastReceiver {
 
+        @SuppressLint("MissingPermission")
         public void onReceive(Context c, Intent intent) {
             // Throttled scans broadcast stale cached results; rescanning on them loops.
             if (!intent.getBooleanExtra(WifiManager.EXTRA_RESULTS_UPDATED, false)) {

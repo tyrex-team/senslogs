@@ -20,6 +20,7 @@ import android.widget.Toast;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Locale;
 
 import fr.inria.tyrex.senslogs.Application;
 import fr.inria.tyrex.senslogs.R;
@@ -90,9 +91,9 @@ public class SettingsSensorDialog extends DialogFragment {
             LocationSensor.Settings locationSensorSettings = (LocationSensor.Settings) settings;
 
             ((TextView) v.findViewById(R.id.settings_sensor_min_time)).
-                    setText(String.format("%d", locationSensorSettings.minTime));
+                    setText(String.format(Locale.US, "%d", locationSensorSettings.minTime));
             ((TextView) v.findViewById(R.id.settings_sensor_min_distance)).
-                    setText(String.format("%.1f", locationSensorSettings.minDistance));
+                    setText(String.format(Locale.US, "%.1f", locationSensorSettings.minDistance));
 
         } else if (sensor instanceof CameraRecorder) {
             v = View.inflate(getActivity(), R.layout.dialog_sensor_camera_settings, null);
