@@ -66,6 +66,8 @@ public class AndroidSensor extends Sensor implements FieldsWritableObject {
                 return "Step Counter";
             case android.hardware.Sensor.TYPE_STEP_DETECTOR:
                 return "Step Detector";
+            case android.hardware.Sensor.TYPE_HEADING:
+                return "Heading";
             case android.hardware.Sensor.TYPE_AMBIENT_TEMPERATURE:
                 return "Ambient Temperature";
             case android.hardware.Sensor.TYPE_LIGHT:
@@ -320,6 +322,7 @@ public class AndroidSensor extends Sensor implements FieldsWritableObject {
             case android.hardware.Sensor.TYPE_SIGNIFICANT_MOTION:
             case android.hardware.Sensor.TYPE_STEP_COUNTER:
             case android.hardware.Sensor.TYPE_STEP_DETECTOR:
+            case android.hardware.Sensor.TYPE_HEADING:
                 return Category.IMU_COMPUTED;
 
             case android.hardware.Sensor.TYPE_AMBIENT_TEMPERATURE:
@@ -368,6 +371,8 @@ public class AndroidSensor extends Sensor implements FieldsWritableObject {
                 return R.string.file_name_step_counter;
             case android.hardware.Sensor.TYPE_STEP_DETECTOR:
                 return R.string.file_name_step_detector;
+            case android.hardware.Sensor.TYPE_HEADING:
+                return R.string.file_name_heading;
             case android.hardware.Sensor.TYPE_AMBIENT_TEMPERATURE:
                 return R.string.file_name_ambient_temperature;
             case android.hardware.Sensor.TYPE_LIGHT:
@@ -416,6 +421,8 @@ public class AndroidSensor extends Sensor implements FieldsWritableObject {
                 return R.string.description_step_counter;
             case android.hardware.Sensor.TYPE_STEP_DETECTOR:
                 return R.string.description_step_detector;
+            case android.hardware.Sensor.TYPE_HEADING:
+                return R.string.description_heading;
             case android.hardware.Sensor.TYPE_AMBIENT_TEMPERATURE:
                 return R.string.description_ambient_temperature;
             case android.hardware.Sensor.TYPE_LIGHT:
@@ -465,6 +472,8 @@ public class AndroidSensor extends Sensor implements FieldsWritableObject {
                 return R.array.fields_step_counter;
             case android.hardware.Sensor.TYPE_STEP_DETECTOR:
                 return R.array.fields_step_detector;
+            case android.hardware.Sensor.TYPE_HEADING:
+                return R.array.fields_heading;
             case android.hardware.Sensor.TYPE_AMBIENT_TEMPERATURE:
                 return R.array.fields_ambient_temperature;
             case android.hardware.Sensor.TYPE_LIGHT:

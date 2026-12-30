@@ -258,6 +258,18 @@
 		beats per minute.
 	</string>
 
+	<string-array name="fields_heading">
+		<item>elapsed-time-system</item>
+		<item>elapsed-time-sensor</item>
+		<item>heading</item>
+		<item>heading-accuracy</item>
+	</string-array>
+	<string name="description_heading">
+		Heading and its accuracy are in degrees. Heading is the direction the device points to,
+		relative to true north, in [0, 360): 0 north, 90 east, 180 south, 270 west. Accuracy is
+		given at 68 percent confidence.
+	</string>
+
 	<string-array name="fields_proximity">
 		<item>elapsed-time-system</item>
 		<item>elapsed-time-sensor</item>

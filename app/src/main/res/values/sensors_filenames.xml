@@ -13,6 +13,7 @@
 	<string name="file_name_gravity">gravity</string>
 	<string name="file_name_linear_acceleration">linear-acceleration</string>
 	<string name="file_name_rotation_vector">rotation-vector</string>
+	<string name="file_name_heading">heading</string>
 	<string name="file_name_significant_motion">significant-motion</string>
 	<string name="file_name_step_counter">step-counter</string>
 	<string name="file_name_step_detector">step-detector</string>
