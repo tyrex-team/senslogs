@@ -15,6 +15,8 @@ import android.widget.Spinner;
 import android.widget.SpinnerAdapter;
 import android.widget.TextView;
 
+import java.util.List;
+
 import fr.inria.tyrex.senslogs.Application;
 import fr.inria.tyrex.senslogs.R;
 import fr.inria.tyrex.senslogs.control.PreferencesManager;
@@ -100,15 +102,14 @@ public class SettingsSensorDialog extends DialogFragment {
             if (cameraSettings != null) {
 
                 Spinner spinnerLens = v.findViewById(R.id.settings_sensor_camera_lens);
-                CameraRecorder.CameraLens[] lens = CameraRecorder.CameraLens.values();
-                ArrayAdapter<CameraRecorder.CameraLens> dataAdapterLens =
-                        new ArrayAdapter<>(getActivity(), android.R.layout.simple_spinner_item, lens);
+                List<CameraRecorder.CameraChoice> cameras = CameraRecorder.getCameraChoices(getActivity());
+                ArrayAdapter<CameraRecorder.CameraChoice> dataAdapterLens =
+                        new ArrayAdapter<>(getActivity(), android.R.layout.simple_spinner_item, cameras);
                 dataAdapterLens.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item);
                 spinnerLens.setAdapter(dataAdapterLens);
 
-                int numberOfItemsLens = spinnerLens.getCount();
-                for (int i = 0; i < numberOfItemsLens; i++) {
-                    if (cameraSettings.cameraLens.equals(spinnerLens.getItemAtPosition(i))) {
+                for (int i = 0; i < cameras.size(); i++) {
+                    if (cameras.get(i).matches(cameraSettings)) {
                         spinnerLens.setSelection(i);
                         break;
                     }
@@ -181,8 +182,9 @@ public class SettingsSensorDialog extends DialogFragment {
                         Spinner spinnerQuality = v.findViewById(R.id.settings_sensor_camera_quality);
                         Spinner spinnerAF = v.findViewById(R.id.settings_sensor_camera_af);
 
-                        settings1 = new CameraRecorder.Settings(
-                                (CameraRecorder.CameraLens) spinnerLens.getSelectedItem(),
+                        CameraRecorder.CameraChoice camera =
+                                (CameraRecorder.CameraChoice) spinnerLens.getSelectedItem();
+                        settings1 = new CameraRecorder.Settings(camera.cameraId, camera.physicalCameraId,
                                 (CameraRecorder.OutputQuality) spinnerQuality.getSelectedItem(),
                                 (CameraRecorder.AutoFocus) spinnerAF.getSelectedItem(),
                                 !((CheckBox) v.findViewById(R.id.settings_sensor_camera_audio)).isChecked());

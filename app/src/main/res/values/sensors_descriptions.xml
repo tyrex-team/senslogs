@@ -426,7 +426,7 @@
 	</string>
 
 	<string name="description_camera">
-		Video stream from the rear camera.
+		Video stream from the camera or lens chosen in the settings.
 	</string>
 
 	<string-array name="fields_position_references">
