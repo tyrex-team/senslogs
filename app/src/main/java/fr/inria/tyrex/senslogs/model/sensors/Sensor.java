@@ -37,6 +37,7 @@ public abstract class Sensor implements Serializable, WritableObject {
     public final static int TYPE_CAMERA = 0x307;
     public final static int TYPE_GNSS_MEASUREMENTS = 0x308;
     public final static int TYPE_GNSS_NAVIGATION = 0x309;
+    public final static int TYPE_WIFI_RTT = 0x30A;
 
 
     protected Category mCategory;

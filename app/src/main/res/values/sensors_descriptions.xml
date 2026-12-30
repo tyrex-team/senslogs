@@ -15,6 +15,26 @@
 		key management, and encryption schemes supported by the access point.
 	</string>
 
+	<string-array name="fields_wifi_rtt">
+		<item>elapsed-time-system</item>
+		<item>elapsed-time-sensor</item>
+		<item>bssid</item>
+		<item>status</item>
+		<item>distance</item>
+		<item>distance-std-dev</item>
+		<item>rssi</item>
+		<item>attempted</item>
+		<item>successful</item>
+		<item>protocol</item>
+	</string-array>
+	<string name="description_wifi_rtt">
+		Round-trip time ranging to the strongest access points of the last Wi-Fi scan, repeated as
+		fast as the device allows. Distances are in mm, RSSI in dBm. Status is 0 on success; other
+		values are NaN on failure. Protocol is mc (IEEE 802.11mc), az (IEEE 802.11az) or one-sided:
+		one-sided ranging works with any access point from Android 12 but does not subtract the
+		access point turnaround time, so its distance is biased by up to hundreds of meters.
+	</string>
+
 	<string-array name="fields_accelerometer">
 		<item>elapsed-time-system</item>
 		<item>elapsed-time-sensor</item>

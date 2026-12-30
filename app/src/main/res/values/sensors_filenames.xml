@@ -30,6 +30,7 @@
 	<string name="file_name_nmea">nmea</string>
 	<string name="file_name_gnss_measurements">gnss-measurements</string>
 	<string name="file_name_gnss_navigation">gnss-navigation</string>
+	<string name="file_name_wifi_rtt">wifi-rtt</string>
 	<string name="file_name_nfc">nfc</string>
 	<string name="file_name_camera">video</string>
 	<string name="file_name_reference_timestamps">references</string>
