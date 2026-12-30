@@ -34,7 +34,6 @@
                 android:layout_height="wrap_content"
                 android:layout_alignBottom="@id/log_start_time_title"
                 android:layout_toEndOf="@id/log_start_time_title"
-                android:layout_toRightOf="@id/log_start_time_title"
                 tools:text="Dec 28, 2015 11:33:06" />
 
         </RelativeLayout>
@@ -58,7 +57,6 @@
                 android:layout_height="wrap_content"
                 android:layout_alignBottom="@id/log_duration_title"
                 android:layout_toEndOf="@id/log_duration_title"
-                android:layout_toRightOf="@id/log_duration_title"
                 tools:text="0:00:12" />
 
         </RelativeLayout>
@@ -82,7 +80,6 @@
                 android:layout_height="wrap_content"
                 android:layout_alignBottom="@id/log_file_name_title"
                 android:layout_toEndOf="@id/log_file_name_title"
-                android:layout_toRightOf="@id/log_file_name_title"
                 tools:text="test.zip" />
 
         </RelativeLayout>
@@ -106,7 +103,6 @@
                 android:layout_height="wrap_content"
                 android:layout_alignBottom="@id/log_compressed_title"
                 android:layout_toEndOf="@id/log_compressed_title"
-                android:layout_toRightOf="@id/log_compressed_title"
                 tools:text="1.64 kB" />
 
             <ProgressBar
@@ -115,10 +111,8 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_alignBottom="@id/log_compressed_title"
-                android:layout_marginLeft="10dp"
                 android:layout_marginStart="10dp"
                 android:layout_toEndOf="@id/log_compressed_title"
-                android:layout_toRightOf="@id/log_compressed_title"
                 android:minWidth="100dp"
                 android:visibility="gone" />
 
@@ -143,7 +137,6 @@
                 android:layout_height="wrap_content"
                 android:layout_alignBottom="@id/log_uncompressed_title"
                 android:layout_toEndOf="@id/log_uncompressed_title"
-                android:layout_toRightOf="@id/log_uncompressed_title"
                 tools:text="3.72 kB" />
 
         </RelativeLayout>
@@ -166,8 +159,7 @@
                 android:layout_height="wrap_content"
                 tools:text="1/32"
                 android:layout_alignBottom="@id/log_num_sensors_title"
-                android:layout_toEndOf="@id/log_num_sensors_title"
-                android:layout_toRightOf="@id/log_num_sensors_title" />
+                android:layout_toEndOf="@id/log_num_sensors_title" />
 
         </RelativeLayout>
 

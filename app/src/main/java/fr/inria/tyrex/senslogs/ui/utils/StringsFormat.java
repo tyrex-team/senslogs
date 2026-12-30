@@ -3,6 +3,7 @@ package fr.inria.tyrex.senslogs.ui.utils;
 import android.content.res.Resources;
 
 import java.text.DecimalFormat;
+import java.util.Locale;
 
 import fr.inria.tyrex.senslogs.R;
 
@@ -38,7 +39,7 @@ public class StringsFormat {
 
     public static String getDuration(long duration /* s */) {
 
-        return String.format("%d:%02d:%02d", duration / 3600,
+        return String.format(Locale.getDefault(), "%d:%02d:%02d", duration / 3600,
                 (duration % 3600) / 60,
                 (duration % 60));
 
@@ -48,12 +49,12 @@ public class StringsFormat {
 
         if (durationMs < 3600000) {
             long duration = durationMs / 1000;
-            return String.format("%02d:%02d:%03d", (duration % 3600) / 60,
+            return String.format(Locale.getDefault(), "%02d:%02d:%03d", (duration % 3600) / 60,
                     (duration % 60),
                     durationMs % 1000);
         }
 
-        return getDuration(durationMs / 1000) + String.format(":%03d", durationMs % 1000);
+        return getDuration(durationMs / 1000) + String.format(Locale.getDefault(), ":%03d", durationMs % 1000);
 
     }
 

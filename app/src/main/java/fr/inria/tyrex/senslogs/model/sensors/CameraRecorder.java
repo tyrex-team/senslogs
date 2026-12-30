@@ -150,7 +150,7 @@ public class CameraRecorder extends Sensor {
 
     @Override
     public boolean exists(Context context) {
-        return context.getPackageManager().hasSystemFeature(PackageManager.FEATURE_CAMERA);
+        return context.getPackageManager().hasSystemFeature(PackageManager.FEATURE_CAMERA_ANY);
     }
 
     @Override

@@ -10,6 +10,7 @@
 		android:id="@+id/settings_sensor_min_time_title"
 		android:layout_width="wrap_content"
 		android:layout_height="wrap_content"
+		android:labelFor="@id/settings_sensor_min_time"
 		android:text="@string/settings_sensor_min_time_title"
 		android:textAppearance="?android:textAppearanceSmall"/>
 
@@ -19,6 +20,7 @@
 		android:layout_height="wrap_content"
 		android:layout_below="@id/settings_sensor_min_time_title"
 		android:ems="10"
+		android:importantForAutofill="no"
 		android:inputType="numberSigned"/>
 
 
@@ -28,6 +30,7 @@
 		android:layout_height="wrap_content"
 		android:layout_below="@id/settings_sensor_min_time"
 		android:layout_marginTop="10dp"
+		android:labelFor="@id/settings_sensor_min_distance"
 		android:text="@string/settings_sensor_min_distance_title"
 		android:textAppearance="?android:textAppearanceSmall"/>
 
@@ -37,6 +40,7 @@
 		android:layout_height="wrap_content"
 		android:layout_below="@id/settings_sensor_min_distance_title"
 		android:ems="10"
+		android:importantForAutofill="no"
 		android:inputType="numberDecimal"/>
 
 
