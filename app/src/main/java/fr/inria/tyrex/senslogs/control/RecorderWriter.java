@@ -82,14 +82,16 @@ public class RecorderWriter {
         mFileNames = new ArrayList<>(Arrays.asList(mOutputDirectory.list()));
     }
 
-    public void updateVideoPath() {
+    public void updateVideoPaths(Sensor.Settings settings) {
         CameraRecorder cameraRecorder = CameraRecorder.getInstance();
-        String fileName = avoidDuplicateFiles(mFileNames,
-                cameraRecorder.getStorageFileName(mContext)) +
-                "." + cameraRecorder.getFileExtension();
-        File file = new File(mOutputDirectory, fileName);
-        cameraRecorder.setVideoPath(file.getAbsolutePath());
-        mSensorsFiles.put(cameraRecorder, file);
+        List<String> paths = new ArrayList<>();
+        for (String name : cameraRecorder.getVideoNames(mContext, settings)) {
+            String fileName = avoidDuplicateFiles(mFileNames, name) + "." + cameraRecorder.getFileExtension();
+            File file = new File(mOutputDirectory, fileName);
+            paths.add(file.getAbsolutePath());
+            mSensorsFiles.put(cameraRecorder, file);
+        }
+        cameraRecorder.setVideoPaths(paths);
     }
 
     private void createFile(FieldsWritableObject fwo) throws FileNotFoundException {
