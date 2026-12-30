@@ -34,6 +34,7 @@
 	<string name="file_name_wifi_rtt">wifi-rtt</string>
 	<string name="file_name_nfc">nfc</string>
 	<string name="file_name_camera">video</string>
+	<string name="file_name_camera_frames">video-frames</string>
 	<string name="file_name_reference_timestamps">references</string>
 
 </resources>

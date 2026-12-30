@@ -11,6 +11,8 @@ import android.hardware.camera2.CameraDevice;
 import android.hardware.camera2.CameraManager;
 import android.hardware.camera2.CameraMetadata;
 import android.hardware.camera2.CaptureRequest;
+import android.hardware.camera2.CaptureResult;
+import android.hardware.camera2.TotalCaptureResult;
 import android.media.CamcorderProfile;
 import android.media.MediaRecorder;
 import android.os.Handler;
@@ -18,12 +20,14 @@ import android.os.HandlerThread;
 
 import androidx.annotation.NonNull;
 
+import java.io.File;
 import java.io.IOException;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
 
 import fr.inria.tyrex.senslogs.R;
+import fr.inria.tyrex.senslogs.model.FieldsWritableObject;
 import fr.inria.tyrex.senslogs.model.log.Log;
 
 import static android.media.CamcorderProfile.QUALITY_1080P;
@@ -65,6 +69,39 @@ public class CameraRecorder extends Sensor {
     transient private String mVideoPath;
     transient private double mTimestampStart;
     transient private Log.RecordTimes mRecordTimes;
+    transient private boolean mRealtimeTimestamps;
+    transient private String mVideoName;
+
+
+    /**
+     * Timestamps of the frames sent to the video, written next to it
+     */
+    public static final FieldsWritableObject FRAMES = new FieldsWritableObject() {
+        @Override
+        public String getStorageFileName(Context context) {
+            return context.getString(R.string.file_name_camera_frames);
+        }
+
+        @Override
+        public String getWebPage(Resources res) {
+            return res.getString(R.string.webpage_camera_frames);
+        }
+
+        @Override
+        public String getFileExtension() {
+            return "txt";
+        }
+
+        @Override
+        public String getFieldsDescription(Resources res) {
+            return res.getString(R.string.description_camera_frames);
+        }
+
+        @Override
+        public String[] getFields(Resources res) {
+            return res.getStringArray(R.array.fields_camera_frames);
+        }
+    };
 
 
     transient private static CameraRecorder instance;
@@ -163,6 +200,10 @@ public class CameraRecorder extends Sensor {
             CameraCharacteristics characteristics = mCameraManager.getCameraCharacteristics(
                     String.valueOf(mSettings.cameraLens.lens));
             Integer sensorOrientation = characteristics.get(CameraCharacteristics.SENSOR_ORIENTATION);
+            Integer timestampSource = characteristics.get(CameraCharacteristics.SENSOR_INFO_TIMESTAMP_SOURCE);
+            mRealtimeTimestamps = timestampSource != null &&
+                    timestampSource == CameraMetadata.SENSOR_INFO_TIMESTAMP_SOURCE_REALTIME;
+            mVideoName = new File(videoPath).getName();
 
             CamcorderProfile profile = CamcorderProfile.get(mSettings.cameraLens.lens,
                     mSettings.outputQuality.profile);
@@ -276,7 +317,7 @@ public class CameraRecorder extends Sensor {
                         CameraDevice.TEMPLATE_RECORD);
                 builder.addTarget(mMediaRecorder.getSurface());
                 builder.set(CaptureRequest.CONTROL_AF_MODE, mSettings.autoFocus.param);
-                session.setRepeatingRequest(builder.build(), null, mBackgroundHandler);
+                session.setRepeatingRequest(builder.build(), captureCallback, mBackgroundHandler);
                 mTimestampStart = System.currentTimeMillis() / 1e3;
                 mMediaRecorder.start();
             } catch (CameraAccessException e) {
@@ -284,6 +325,30 @@ public class CameraRecorder extends Sensor {
             }
         }
 
+    };
+
+    private final CameraCaptureSession.CaptureCallback
+            captureCallback = new CameraCaptureSession.CaptureCallback() {
+
+        @Override
+        public void onCaptureCompleted(@NonNull CameraCaptureSession session,
+                                       @NonNull CaptureRequest request,
+                                       @NonNull TotalCaptureResult result) {
+            if (mListener == null) {
+                return;
+            }
+
+            double systemTimestamp = System.currentTimeMillis() / 1e3d - mRecordTimes.startTime;
+            long timestamp = result.get(CaptureResult.SENSOR_TIMESTAMP);
+            double sensorTimestamp = timestamp / 1e9d - (mRealtimeTimestamps ?
+                    mRecordTimes.startTime - mRecordTimes.bootTime : mRecordTimes.monotonicAtStart);
+            Long exposure = result.get(CaptureResult.SENSOR_EXPOSURE_TIME);
+            Long skew = result.get(CaptureResult.SENSOR_ROLLING_SHUTTER_SKEW);
+
+            mListener.onNewValues(systemTimestamp, sensorTimestamp, new Object[]{
+                    mVideoName, result.getFrameNumber(), timestamp,
+                    exposure == null ? "NaN" : exposure, skew == null ? "NaN" : skew});
+        }
     };
 
     @Override
@@ -305,6 +370,7 @@ public class CameraRecorder extends Sensor {
     public List<Log.IniRecord> getExtraIniRecords(Context context) {
         ArrayList<Log.IniRecord> iniRecords = new ArrayList<>();
         iniRecords.add(new Log.IniRecord("Camera", "VideoOffset", mTimestampStart - mRecordTimes.startTime));
+        iniRecords.add(new Log.IniRecord("Camera", "TimestampSource", mRealtimeTimestamps ? "REALTIME" : "UNKNOWN"));
         return iniRecords;
     }
 

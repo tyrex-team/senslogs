@@ -116,6 +116,8 @@ public class Recorder {
 
             if (sensor instanceof CameraRecorder) {
                 mRecorderWriter.updateVideoPath();
+                sensor.setListener((diffTimeSystem, diffTimeSensor, objects) ->
+                        mRecorderWriter.asycWrite(CameraRecorder.FRAMES, diffTimeSystem, diffTimeSensor, objects));
             }
 
             if (sensor instanceof FieldsWritableObject) {

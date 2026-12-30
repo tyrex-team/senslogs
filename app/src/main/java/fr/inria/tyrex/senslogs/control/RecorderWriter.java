@@ -68,6 +68,9 @@ public class RecorderWriter {
         mFileNames = new ArrayList<>();
 
         for (Sensor sensor : log.getSensors()) {
+            if (sensor instanceof CameraRecorder) {
+                createFile(CameraRecorder.FRAMES);
+            }
             if (!(sensor instanceof FieldsWritableObject)) continue;
             createFile((FieldsWritableObject) sensor);
         }
