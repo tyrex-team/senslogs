@@ -257,9 +257,6 @@ public class RecorderWriter {
         writeDescriptionFile(log);
         Collection<File> inputFiles = Arrays.asList(mOutputDirectory.listFiles());
 
-//                Collection<File> inputFiles = new ArrayList<>(mSensorsFiles.values());
-//        inputFiles.add(writeDescriptionFile(log));
-
         ZipCreationTask zipTask = new ZipCreationTask();
         ZipCreationTask.Params params = new ZipCreationTask.Params(outputFile, inputFiles);
         zipTask.execute(params);

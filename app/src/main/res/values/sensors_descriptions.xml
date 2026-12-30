@@ -306,7 +306,6 @@
 		yourself.
 	</string>
 
-
 	<string name="description_location_gps">
 		This provider determines location using satellites. Depending on conditions, this provider
 		may take a while to return a location fix..
@@ -425,15 +424,10 @@
 		align video frames with lines through the intervals between their timestamps.
 	</string>
 
-	<string name="description_camera">
-		One video per camera or lens chosen in the settings; only the first one records sound.
-	</string>
-
 	<string-array name="fields_position_references">
 		<item>elapsed-time-system</item>
 	</string-array>
 	<string name="description_position_references">
-		timestamp
-		Reference timestamp when clicked.
+		One line each time Record timestamp is pressed during the recording.
 	</string>
 </resources>

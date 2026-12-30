@@ -177,7 +177,6 @@ public abstract class Sensor implements Serializable, WritableObject {
         mListener = listener;
     }
 
-    // TODO move it to a field sensor
     public interface Listener {
         /**
          * Called for each new value from a sensor
