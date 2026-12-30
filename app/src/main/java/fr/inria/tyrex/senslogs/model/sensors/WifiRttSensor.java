@@ -34,6 +34,7 @@ public class WifiRttSensor extends Sensor implements FieldsWritableObject {
 
     private static final long SCAN_INTERVAL_MS = 30000;
     private static final long RETRY_DELAY_MS = 1000;
+    private static final long WATCHDOG_DELAY_MS = 5000;
 
     transient private static WifiRttSensor instance;
     transient private double mStartTime;
@@ -42,6 +43,7 @@ public class WifiRttSensor extends Sensor implements FieldsWritableObject {
     transient private WifiRttManager mRttManager;
     transient private boolean mOneSided;
     transient private boolean mRunning;
+    transient private int mRequestId;
     transient private final Handler mHandler = new Handler(Looper.getMainLooper());
 
     public static WifiRttSensor getInstance() {
@@ -126,6 +128,7 @@ public class WifiRttSensor extends Sensor implements FieldsWritableObject {
         mRunning = false;
         mHandler.removeCallbacks(mScan);
         mHandler.removeCallbacks(mRange);
+        mHandler.removeCallbacks(mWatchdog);
     }
 
     @Override
@@ -172,15 +175,43 @@ public class WifiRttSensor extends Sensor implements FieldsWritableObject {
                 mHandler.postDelayed(this, RETRY_DELAY_MS);
                 return;
             }
-            mRttManager.startRanging(request.build(), mHandler::post, mCallback);
+            mHandler.postDelayed(mWatchdog, WATCHDOG_DELAY_MS);
+            mRttManager.startRanging(request.build(), mHandler::post, new Callback(++mRequestId));
         }
     };
 
-    transient private final RangingResultCallback mCallback = new RangingResultCallback() {
+    // Android 17 can drop a ranging request without ever calling back, which would stall the loop.
+    transient private final Runnable mWatchdog = new Runnable() {
+        @Override
+        public void run() {
+            android.util.Log.w(Application.LOG_TAG, "Wi-Fi RTT ranging got no answer, requesting again");
+            mRequestId++;
+            mHandler.post(mRange);
+        }
+    };
+
+    private class Callback extends RangingResultCallback {
+
+        private final int mId;
+
+        Callback(int id) {
+            mId = id;
+        }
+
+        private boolean isCurrent() {
+            if (mId != mRequestId) {
+                return false;
+            }
+            mHandler.removeCallbacks(mWatchdog);
+            return true;
+        }
+
         @Override
         public void onRangingFailure(int code) {
             android.util.Log.w(Application.LOG_TAG, "Wi-Fi RTT ranging failed: " + code);
-            mHandler.postDelayed(mRange, RETRY_DELAY_MS);
+            if (isCurrent()) {
+                mHandler.postDelayed(mRange, RETRY_DELAY_MS);
+            }
         }
 
         @Override
@@ -197,9 +228,11 @@ public class WifiRttSensor extends Sensor implements FieldsWritableObject {
                             success ? values(result) : failure(result));
                 }
             }
-            mHandler.post(mRange);
+            if (isCurrent()) {
+                mHandler.post(mRange);
+            }
         }
-    };
+    }
 
     private static boolean isResponder(ScanResult ap) {
         return ap.is80211mcResponder() ||
