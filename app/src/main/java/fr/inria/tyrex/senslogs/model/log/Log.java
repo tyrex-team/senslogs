@@ -234,9 +234,7 @@ public class Log implements Serializable {
         ini.put("Time", "MonotonicAtStart", String.format(Locale.US, "%.3f", mRecordTimes.monotonicAtStart));
 
         String sensorsList = "";
-        for (WritableObject writableObject : writableObjects) {
-            if (!(writableObject instanceof Sensor)) continue;
-            Sensor sensor = (Sensor) writableObject;
+        for (Sensor sensor : mSensors) {
             sensorsList += sensor.getName() + ", ";
         }
         if (sensorsList.length() > 2) {
