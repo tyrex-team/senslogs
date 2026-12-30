@@ -6,6 +6,7 @@ import android.os.Bundle;
 import androidx.activity.OnBackPressedCallback;
 import androidx.fragment.app.Fragment;
 
+import fr.inria.tyrex.senslogs.Application;
 import fr.inria.tyrex.senslogs.ui.utils.SingleFragmentActivity;
 
 /**
@@ -24,6 +25,11 @@ public class RecordActivity extends SingleFragmentActivity {
     @Override
     public void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
+        // Restored in a new process: the session is gone and the main screen offers to recover it.
+        if (!((Application) getApplication()).getRecorder().hasSession()) {
+            finish();
+            return;
+        }
         getSupportActionBar().setDisplayHomeAsUpEnabled(true);
         getOnBackPressedDispatcher().addCallback(this, new OnBackPressedCallback(true) {
             @Override

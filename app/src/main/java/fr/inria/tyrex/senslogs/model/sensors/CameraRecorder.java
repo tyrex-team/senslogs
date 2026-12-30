@@ -195,6 +195,7 @@ public class CameraRecorder extends Sensor {
         }
 
         mSettings = (Settings) settings;
+        mTimestampStart = 0;
 
         if (mVideoPaths == null) {
             throw new RuntimeException("Video paths are not set");
@@ -207,15 +208,22 @@ public class CameraRecorder extends Sensor {
         List<Lens> lenses = mSettings.resolveLenses(mCameraManager);
         Map<String, Device> devices = new LinkedHashMap<>();
         try {
+            boolean audio = !mSettings.muteAudio;
             for (int i = 0; i < lenses.size(); i++) {
                 Lens lens = lenses.get(i);
+                if (!CamcorderProfile.hasProfile(Integer.parseInt(lens.cameraId), mSettings.outputQuality.profile)) {
+                    android.util.Log.e(Application.LOG_TAG, "Camera " + lens.cameraId + " cannot record " +
+                            mSettings.outputQuality + ", nothing recorded from " + lens);
+                    continue;
+                }
                 Device device = devices.get(lens.cameraId);
                 if (device == null) {
                     device = new Device(lens.cameraId);
                     devices.put(lens.cameraId, device);
                 }
                 // A single microphone: only the first video gets the sound.
-                device.streams.add(new Stream(lens, mVideoPaths.get(i), !mSettings.muteAudio && i == 0));
+                device.streams.add(new Stream(lens, mVideoPaths.get(i), audio));
+                audio = false;
             }
             mDevices = new ArrayList<>(devices.values());
             mStreamsIniRecords = new ArrayList<>();
@@ -463,7 +471,9 @@ public class CameraRecorder extends Sensor {
     @Override
     public List<Log.IniRecord> getExtraIniRecords(Context context) {
         ArrayList<Log.IniRecord> iniRecords = new ArrayList<>();
-        iniRecords.add(new Log.IniRecord("Camera", "VideoOffset", mTimestampStart - mRecordTimes.startTime));
+        if (mTimestampStart > 0) {
+            iniRecords.add(new Log.IniRecord("Camera", "VideoOffset", mTimestampStart - mRecordTimes.startTime));
+        }
         if (mStreamsIniRecords != null) {
             iniRecords.addAll(mStreamsIniRecords);
         }
