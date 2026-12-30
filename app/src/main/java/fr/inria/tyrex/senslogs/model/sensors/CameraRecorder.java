@@ -13,8 +13,10 @@ import android.hardware.camera2.CameraMetadata;
 import android.hardware.camera2.CaptureRequest;
 import android.hardware.camera2.CaptureResult;
 import android.hardware.camera2.TotalCaptureResult;
+import android.hardware.camera2.params.OutputConfiguration;
 import android.media.CamcorderProfile;
 import android.media.MediaRecorder;
+import android.os.Build;
 import android.os.Handler;
 import android.os.HandlerThread;
 
@@ -25,6 +27,8 @@ import java.io.IOException;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
+import java.util.Locale;
+import java.util.Objects;
 
 import fr.inria.tyrex.senslogs.R;
 import fr.inria.tyrex.senslogs.model.FieldsWritableObject;
@@ -71,6 +75,8 @@ public class CameraRecorder extends Sensor {
     transient private Log.RecordTimes mRecordTimes;
     transient private boolean mRealtimeTimestamps;
     transient private String mVideoName;
+    transient private String mCameraId;
+    transient private String mPhysicalCameraId;
 
 
     /**
@@ -197,15 +203,17 @@ public class CameraRecorder extends Sensor {
 
 
         try {
+            mCameraId = mSettings.cameraId == null ? getDefaultCameraId(mCameraManager) : mSettings.cameraId;
+            mPhysicalCameraId = mSettings.physicalCameraId;
             CameraCharacteristics characteristics = mCameraManager.getCameraCharacteristics(
-                    String.valueOf(mSettings.cameraLens.lens));
+                    mPhysicalCameraId == null ? mCameraId : mPhysicalCameraId);
             Integer sensorOrientation = characteristics.get(CameraCharacteristics.SENSOR_ORIENTATION);
             Integer timestampSource = characteristics.get(CameraCharacteristics.SENSOR_INFO_TIMESTAMP_SOURCE);
             mRealtimeTimestamps = timestampSource != null &&
                     timestampSource == CameraMetadata.SENSOR_INFO_TIMESTAMP_SOURCE_REALTIME;
             mVideoName = new File(videoPath).getName();
 
-            CamcorderProfile profile = CamcorderProfile.get(mSettings.cameraLens.lens,
+            CamcorderProfile profile = CamcorderProfile.get(Integer.parseInt(mCameraId),
                     mSettings.outputQuality.profile);
 
             mMediaRecorder = new MediaRecorder();
@@ -228,8 +236,7 @@ public class CameraRecorder extends Sensor {
             mMediaRecorder.setOrientationHint(sensorOrientation == null ? 0 : sensorOrientation);
             mMediaRecorder.prepare();
 
-            mCameraManager.openCamera(String.valueOf(mSettings.cameraLens.lens),
-                    cameraDeviceStateCallback, mBackgroundHandler);
+            mCameraManager.openCamera(mCameraId, cameraDeviceStateCallback, mBackgroundHandler);
 
         } catch (IOException | CameraAccessException | SecurityException e) {
             e.printStackTrace();
@@ -279,7 +286,11 @@ public class CameraRecorder extends Sensor {
         public void onOpened(@NonNull CameraDevice camera) {
             mCameraDevice = camera;
             try {
-                camera.createCaptureSession(Collections.singletonList(mMediaRecorder.getSurface()),
+                OutputConfiguration output = new OutputConfiguration(mMediaRecorder.getSurface());
+                if (mPhysicalCameraId != null && Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
+                    output.setPhysicalCameraId(mPhysicalCameraId);
+                }
+                camera.createCaptureSessionByOutputConfigurations(Collections.singletonList(output),
                         cameraCaptureSessionStateCallback, mBackgroundHandler);
             } catch (CameraAccessException e) {
                 e.printStackTrace();
@@ -339,11 +350,13 @@ public class CameraRecorder extends Sensor {
             }
 
             double systemTimestamp = System.currentTimeMillis() / 1e3d - mRecordTimes.startTime;
-            long timestamp = result.get(CaptureResult.SENSOR_TIMESTAMP);
+            CaptureResult frame = mPhysicalCameraId != null && Build.VERSION.SDK_INT >= Build.VERSION_CODES.P ?
+                    result.getPhysicalCameraResults().get(mPhysicalCameraId) : result;
+            long timestamp = frame.get(CaptureResult.SENSOR_TIMESTAMP);
             double sensorTimestamp = timestamp / 1e9d - (mRealtimeTimestamps ?
                     mRecordTimes.startTime - mRecordTimes.bootTime : mRecordTimes.monotonicAtStart);
-            Long exposure = result.get(CaptureResult.SENSOR_EXPOSURE_TIME);
-            Long skew = result.get(CaptureResult.SENSOR_ROLLING_SHUTTER_SKEW);
+            Long exposure = frame.get(CaptureResult.SENSOR_EXPOSURE_TIME);
+            Long skew = frame.get(CaptureResult.SENSOR_ROLLING_SHUTTER_SKEW);
 
             mListener.onNewValues(systemTimestamp, sensorTimestamp, new Object[]{
                     mVideoName, result.getFrameNumber(), timestamp,
@@ -371,25 +384,91 @@ public class CameraRecorder extends Sensor {
         ArrayList<Log.IniRecord> iniRecords = new ArrayList<>();
         iniRecords.add(new Log.IniRecord("Camera", "VideoOffset", mTimestampStart - mRecordTimes.startTime));
         iniRecords.add(new Log.IniRecord("Camera", "TimestampSource", mRealtimeTimestamps ? "REALTIME" : "UNKNOWN"));
+        iniRecords.add(new Log.IniRecord("Camera", "CameraId", mCameraId));
+        if (mPhysicalCameraId != null) {
+            iniRecords.add(new Log.IniRecord("Camera", "PhysicalCameraId", mPhysicalCameraId));
+        }
         return iniRecords;
     }
 
-    public enum CameraLens {
-        L_FACING_FRONT(CameraMetadata.LENS_FACING_FRONT, "FACING_FRONT"),
-        L_FACING_BACK(CameraMetadata.LENS_FACING_BACK, "FACING_BACK"),
-        L_FACING_EXTERNAL(CameraMetadata.LENS_FACING_EXTERNAL, "FACING_EXTERNAL");
+    private static String getDefaultCameraId(CameraManager manager) throws CameraAccessException {
+        String[] ids = manager.getCameraIdList();
+        for (String id : ids) {
+            Integer facing = manager.getCameraCharacteristics(id).get(CameraCharacteristics.LENS_FACING);
+            if (facing != null && facing == CameraMetadata.LENS_FACING_BACK) {
+                return id;
+            }
+        }
+        return ids[0];
+    }
 
-        private int lens;
-        private String name;
+    /**
+     * Cameras the device exposes, with the physical lenses behind each logical camera
+     */
+    public static List<CameraChoice> getCameraChoices(Context context) {
+        CameraManager manager = context.getSystemService(CameraManager.class);
+        List<CameraChoice> choices = new ArrayList<>();
+        try {
+            for (String id : manager.getCameraIdList()) {
+                CameraCharacteristics characteristics = manager.getCameraCharacteristics(id);
+                String name = facingName(characteristics) + " " + id;
+                choices.add(new CameraChoice(id, null, name + focalLength(characteristics)));
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
+                    for (String physicalId : characteristics.getPhysicalCameraIds()) {
+                        choices.add(new CameraChoice(id, physicalId, name + " · lens " + physicalId +
+                                focalLength(manager.getCameraCharacteristics(physicalId))));
+                    }
+                }
+            }
+        } catch (CameraAccessException e) {
+            e.printStackTrace();
+        }
+        return choices;
+    }
 
-        CameraLens(int lens, String name) {
-            this.lens = lens;
-            this.name = name;
+    private static String facingName(CameraCharacteristics characteristics) {
+        Integer facing = characteristics.get(CameraCharacteristics.LENS_FACING);
+        if (facing == null) {
+            return "Camera";
+        }
+        switch (facing) {
+            case CameraMetadata.LENS_FACING_FRONT:
+                return "Front";
+            case CameraMetadata.LENS_FACING_BACK:
+                return "Back";
+            default:
+                return "External";
+        }
+    }
+
+    private static String focalLength(CameraCharacteristics characteristics) {
+        float[] focalLengths = characteristics.get(CameraCharacteristics.LENS_INFO_AVAILABLE_FOCAL_LENGTHS);
+        if (focalLengths == null || focalLengths.length == 0) {
+            return "";
+        }
+        return String.format(Locale.US, " (%.1f mm)", focalLengths[0]);
+    }
+
+    public static class CameraChoice {
+
+        public final String cameraId;
+        public final String physicalCameraId;
+        private final String mLabel;
+
+        CameraChoice(String cameraId, String physicalCameraId, String label) {
+            this.cameraId = cameraId;
+            this.physicalCameraId = physicalCameraId;
+            mLabel = label;
+        }
+
+        public boolean matches(Settings settings) {
+            return cameraId.equals(settings.cameraId) &&
+                    Objects.equals(physicalCameraId, settings.physicalCameraId);
         }
 
         @Override
         public String toString() {
-            return name;
+            return mLabel;
         }
     }
 
@@ -434,17 +513,19 @@ public class CameraRecorder extends Sensor {
 
     public static class Settings extends Sensor.Settings {
 
-        public CameraLens cameraLens;
+        public String cameraId;
+        public String physicalCameraId;
         public OutputQuality outputQuality;
         public AutoFocus autoFocus;
         public boolean muteAudio;
 
-        public static Settings DEFAULT = new Settings(CameraLens.L_FACING_FRONT,
+        public static Settings DEFAULT = new Settings(null, null,
                 OutputQuality.Q_480P, AutoFocus.AF_CONTINUOUS, false);
 
-        public Settings(CameraLens cameraLens, OutputQuality outputQuality, AutoFocus autoFocus,
-                        boolean muteAudio) {
-            this.cameraLens = cameraLens;
+        public Settings(String cameraId, String physicalCameraId, OutputQuality outputQuality,
+                        AutoFocus autoFocus, boolean muteAudio) {
+            this.cameraId = cameraId;
+            this.physicalCameraId = physicalCameraId;
             this.outputQuality = outputQuality;
             this.autoFocus = autoFocus;
             this.muteAudio = muteAudio;
@@ -453,7 +534,8 @@ public class CameraRecorder extends Sensor {
         @Override
         public String toString() {
             return "Settings{" +
-                    "cameraLens=" + cameraLens +
+                    "cameraId=" + cameraId +
+                    ", physicalCameraId=" + physicalCameraId +
                     ", outputQuality=" + outputQuality +
                     ", autoFocus=" + autoFocus +
                     ", muteAudio=" + muteAudio +
