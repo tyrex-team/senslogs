@@ -115,7 +115,7 @@ public class Recorder {
             final Sensor.Settings settings = sensorAndSetting.getValue();
 
             if (sensor instanceof CameraRecorder) {
-                mRecorderWriter.updateVideoPath();
+                mRecorderWriter.updateVideoPaths(settings);
                 sensor.setListener((diffTimeSystem, diffTimeSensor, objects) ->
                         mRecorderWriter.asycWrite(CameraRecorder.FRAMES, diffTimeSystem, diffTimeSensor, objects));
             }

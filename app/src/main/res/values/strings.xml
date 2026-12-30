@@ -91,7 +91,8 @@
 	</string-array>
 	<string name="settings_sensor_min_time_title">Minimum Time (ms)</string>
 	<string name="settings_sensor_min_distance_title">Minimum Distance (m)</string>
-	<string name="settings_sensor_camera_lens_title">Camera lens</string>
+	<string name="settings_sensor_camera_lens_title">Cameras and lenses</string>
+	<string name="settings_sensor_camera_not_together">This device cannot record these cameras together</string>
 	<string name="settings_sensor_camera_quality_title">Output quality</string>
 	<string name="settings_sensor_camera_af_title">Auto-Focus</string>
 	<string name="settings_sensor_camera_audio">Record audio</string>

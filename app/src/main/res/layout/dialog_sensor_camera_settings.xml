@@ -12,11 +12,12 @@
         android:text="@string/settings_sensor_camera_lens_title"
         android:textAppearance="?android:textAppearanceSmall" />
 
-    <Spinner
+    <LinearLayout
         android:id="@+id/settings_sensor_camera_lens"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:layout_below="@id/settings_sensor_camera_lens_title" />
+        android:layout_below="@id/settings_sensor_camera_lens_title"
+        android:orientation="vertical" />
 
     <TextView
         android:id="@+id/settings_sensor_camera_quality_title"
