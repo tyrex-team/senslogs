@@ -7,6 +7,8 @@
 	<string name="activity_logs">Sensors Logs</string>
 
 	<string name="action_logs">Logs</string>
+	<string name="action_privacy_policy">Privacy policy</string>
+	<string name="privacy_policy_url" translatable="false">https://github.com/tyrex-team/senslogs/blob/master/PRIVACY.md</string>
 
 	<string name="default_timer_millisec">00:00:000</string>
 	<string name="default_date">2015&#8211;12&#8211;25 04:00 pm</string>

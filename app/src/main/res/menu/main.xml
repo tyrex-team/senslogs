@@ -6,6 +6,11 @@
 		android:id="@+id/action_logs"
 		android:title="@string/action_logs"
 		app:actionLayout="@layout/ic_action_logs"
-		app:showAsAction="always"/>
+		app:showAsAction="ifRoom"/>
+
+	<item
+		android:id="@+id/action_privacy_policy"
+		android:title="@string/action_privacy_policy"
+		app:showAsAction="never"/>
 
 </menu>
